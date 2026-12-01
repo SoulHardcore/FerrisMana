@@ -1,0 +1,16 @@
+'use strict';
+const VW=960,VH=576,T=32,MW=140,MH=180,SURF=104,FL=[32,68,104,140,176];
+const rnd=(a,b)=>a+Math.random()*(b-a),cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+const ovl=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
+const ALT=[[100,'axe',0],[60,'spear',1],[110,'dash',1],[84,'heal',2],[124,'dj',2],[62,'ice',3],[62,'fire',4]].map(a=>({c:a[0],k:a[1],l:a[2],r:FL[a[2]]}));
+const SHOPS=[[76,'H',0],[85,'F',1],[20,'F',2],[76,'M',2],[90,'M',3],[85,'H',4]].map(a=>({c:a[0],k:a[1],l:a[2],r:FL[a[2]]}));
+const ABIL={heal:['Magia de Cura','L, F ou clique do meio · H cura direto'],dj:['Pulo Duplo','Aperte pulo de novo no ar'],spear:['Lança','Tecla 2 · K ou clique direito arremessa'],fire:['Magia de Fogo','Rompe os selos de fogo'],dash:['Esquiva','Tecla Shift'],ice:['Magia de Gelo','Estilhaços que desaceleram'],axe:['Machado','Tecla 3 · quebra paredes marrons']};
+const AC={heal:'#7dff9a',dj:'#bfe8ff',spear:'#e8f0ff',fire:'#ff7a2a',dash:'#9bd6ff',ice:'#8ee8ff',axe:'#ffd24a'};
+const ZN=['Mapa nas Nuvens','Mapa nas Montanhas','Terra de Árvores e Castelos','Caverna de Gelo','Inferno'];
+const PAL=[['#c9dcf0','#ffffff'],['#5d6378','#e8f0ff'],['#5a4030','#4f9a3f'],['#2b5a6b','#9fe0f0'],['#5a1f2d','#ff6a3a']];
+const SKY=[['#5fa8e8','#d6ecff','#ffffff','#9cc4ec'],['#3a78b8','#a8d4ee','#ffe08a','#6a7a96'],['#3a78b8','#a8d4ee','#ffe08a','#3a6a4a'],['#0e3040','#04141c','#bff4ff','#0a2230'],['#3a0f1a','#14040a','#ff4a6a','#2a0a12']];
+const zoneY=y=>cl(Math.floor(y/T/36),0,4);
+const Input={k:{},p:{},mx:720,my:288,mouse:0,
+ down(...c){return c.some(x=>this.k[x])?1:0},
+ hit(...c){let r=0;for(const x of c)if(this.p[x]){r=1;this.p[x]=0}return r},
+ clear(){this.p={}}};
