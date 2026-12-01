@@ -7,15 +7,15 @@ class Level{
   const near=(l,c,d)=>[...ALT,...SHOPS].some(k=>k.l==l&&Math.abs(c-k.c)<d);
   for(let l=0;l<5;l++){const F=FL[l],gt=this.gt[l];
    for(let c=0;c<MW;c++){let h=0;
-    if(l==2&&!(c<30||(c>35&&c<59)||near(2,c,6)||(c>61&&c<70)||(c>97&&c<106)||c>132))h=Math.max(0,Math.round(3+3*Math.sin(c/7)+2*Math.sin(c/19)));
+    if(l==2&&!(c<42||near(2,c,6)||(c>65&&c<91)||(c>93&&c<104)||(c>117&&c<128)||c>132))h=Math.max(0,Math.round(3+3*Math.sin(c/7)+2*Math.sin(c/19)));
     gt[c]=F-h}
    if(l==2){for(let c=1;c<MW;c++)gt[c]=Math.max(gt[c],gt[c-1]-1);for(let c=MW-2;c>=0;c--)gt[c]=Math.max(gt[c],gt[c+1]-1)}
    for(let c=0;c<MW;c++)R(c,gt[c],1,F+4-gt[c],1);
-   if(l<4)R(40,F,16,4,0); /* poço da escada para o nível de baixo */
-   if(l>0)for(let k=1;k<12;k++)R(k%2?40:49,F-3*k,7,1,1); /* degraus zigue-zague até o nível de cima */
-   this.chests.push({x:72*T,y:gt[72]*T,t:0});
-   if(l!=2)for(let c=63;c<132;c+=11)if(!near(l,c,6)&&Math.abs(c-72)>3&&(l==1||c<92))R(c,F-3,2,3,1);
-   if(l==2)for(const c of[64,100]){const t=gt[c];R(c,t-3,6,3,4);R(c,t-5,1,2,4);R(c+5,t-5,1,2,4)} /* castelos sólidos */
+   if(l<4)R(SHAFT[l],F,16,4,0); /* poço da escada para o nível de baixo */
+   if(l>0){const x0=SHAFT[l-1],st=l<3?5:3,n=l<3?7:11;for(let k=1;k<=n;k++)R(x0+(k%2?0:9),F-st*k,7,1,1)} /* subir p/ montanhas e nuvens exige pulo duplo (degraus de 5 blocos) */ /* degraus zigue-zague até o nível de cima */
+   {const cc=[110,88,60,30,100][l];this.chests.push({x:cc*T,y:gt[cc]*T,t:0})}
+   if(l!=2)for(let c=63;c<132;c+=11)if(!near(l,c,6)&&!sh(l,c)&&!(l==0&&c>64&&c<90)&&!((l==3||l==4)&&c>88&&c<110))R(c,F-3,2,3,1);
+   if(l==2)for(const c of[96,120]){const t=gt[c];R(c,t-3,6,3,4);R(c,t-5,1,2,4);R(c+5,t-5,1,2,4)} /* castelos sólidos */
   }
   R(0,0,MW,1,1);R(0,0,1,MH,1);R(MW-1,0,1,MH,1);
   R(7,FL[2]-12,1,12,5); /* portão das 3 almas, no início */
@@ -39,6 +39,10 @@ class Level{
    g.fillStyle=p[0];g.fillRect(x,y,T,T);
    g.fillStyle='rgba(255,255,255,'+(.03+h*.012)+')';g.fillRect(x+2,y+2,T/2-3,T/2-3);g.fillRect(x+T/2+1,y+T/2+1,T/2-3,T/2-3);
    g.fillStyle='rgba(0,0,0,.3)';g.fillRect(x,y+T-2,T,2);g.fillRect(x+T-2,y,2,T);
+   if(z==0){g.fillStyle='rgba(255,255,255,.6)';g.beginPath();g.arc(x+8+h*3,y+12,9,0,6.28);g.arc(x+22,y+10+h,8,0,6.28);g.fill()}
+   else if(z==4&&h<2){g.fillStyle='rgba(255,'+(90+h*60)+',40,'+(.4+.25*Math.sin(G.tm/18+c))+')';g.fillRect(x+4,y+T-9,T-8,3);g.fillRect(x+10,y+8,3,10)}
+   else if(z==3&&h==1){g.fillStyle='rgba(180,240,255,.4)';g.fillRect(x+6,y+6,3,12);g.fillRect(x+20,y+16,3,9)}
+   else if(z==1&&h<2){g.fillStyle='rgba(255,255,255,.18)';g.fillRect(x+3,y+3,T-6,6)}
    if(up&&this.at(c,r-2)>0){g.fillStyle='rgba(0,0,10,.12)';g.fillRect(x,y,T,T)}
    if(!up){g.fillStyle=p[1];g.fillRect(x,y,T,5);g.fillStyle='rgba(255,255,255,.3)';g.fillRect(x,y,T,2);
     if(h%2){g.fillStyle=p[1];g.fillRect(x+4,y+5,3,4);g.fillRect(x+20,y+5,4,6)}
