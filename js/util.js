@@ -11,7 +11,12 @@ const PAL=[['#c9dcf0','#ffffff'],['#5d6378','#e8f0ff'],['#5a4030','#4f9a3f'],['#
 const SKY=[['#5fa8e8','#d6ecff','#ffffff','#9cc4ec'],['#3a78b8','#a8d4ee','#ffe08a','#6a7a96'],['#3a78b8','#a8d4ee','#ffe08a','#3a6a4a'],['#0e3040','#04141c','#bff4ff','#0a2230'],['#3a0f1a','#14040a','#ff4a6a','#2a0a12']];
 const zoneY=y=>cl(Math.floor(y/T/36),0,4);
 const sh=(l,c)=>[SHAFT[l-1],SHAFT[l]].some(s=>s!=null&&c>s-4&&c<s+19);
+const BIND_DEF={left:['ArrowLeft','KeyA'],right:['ArrowRight','KeyD'],jump:['Space','ArrowUp','KeyW'],down:['ArrowDown','KeyS'],roll:[],run:['ControlLeft','ControlRight'],dash:['ShiftLeft','ShiftRight'],attack:['KeyJ','m0'],skill:['KeyK','m2'],magic:['KeyL','KeyF','m1'],heal:['KeyH'],weapon:['KeyQ'],mnext:['KeyR','KeyE','Tab'],teleport:['KeyT'],w1:['Digit1'],w2:['Digit2'],w3:['Digit3']};
+const BIND_NM={left:'Mover à esquerda',right:'Mover à direita',jump:'Pular / pulo duplo',down:'Baixo (2x rápido = rolar)',roll:'Rolar (tecla extra)',run:'Correr (segurar)',dash:'Esquiva',attack:'Atacar',skill:'Arremessar arma',magic:'Lançar magia',heal:'Magia de cura',weapon:'Trocar arma',mnext:'Trocar magia',teleport:'Voltar ao ponto salvo',w1:'Escolher espada',w2:'Escolher lança',w3:'Escolher machado'};
+let BIND=JSON.parse(JSON.stringify(BIND_DEF));
+try{const s=JSON.parse(localStorage.getItem('fm_bind')||'null');if(s)for(const k in BIND_DEF)if(Array.isArray(s[k]))BIND[k]=s[k]}catch(e){}
+const ex=c=>c.flatMap(x=>BIND[x]||[x]);
 const Input={k:{},p:{},mx:720,my:288,mouse:0,
- down(...c){return c.some(x=>this.k[x])?1:0},
- hit(...c){let r=0;for(const x of c)if(this.p[x]){r=1;this.p[x]=0}return r},
+ down(...c){return ex(c).some(x=>this.k[x])?1:0},
+ hit(...c){let r=0;for(const x of ex(c))if(this.p[x]){r=1;this.p[x]=0}return r},
  clear(){this.p={}}};

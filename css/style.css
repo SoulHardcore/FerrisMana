@@ -12,3 +12,8 @@ p{margin:4px 0;font-size:clamp(12px,2vw,16px);line-height:1.5}
 button{font:inherit;font-size:18px;padding:10px 30px;margin:6px 4px 0;background:#7a2a10;color:#ffe9c4;border:2px solid var(--gold);border-radius:4px;cursor:pointer}
 button:hover:not(:disabled),button:focus-visible{background:#a53a14;outline:2px solid #fff}
 button:disabled{opacity:.4;cursor:default}
+.kb{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;width:min(100%,660px);margin:8px 0}
+.kb button{display:flex;justify-content:space-between;gap:10px;font-size:clamp(11px,1.8vw,15px);padding:7px 12px;margin:0;text-align:left}
+.kb button b{color:var(--gold);font-weight:normal}
+.kb button.on{background:#1d5a8a;border-color:#7bd8ff}
+.hint{font-size:12px;opacity:.8;max-width:640px}

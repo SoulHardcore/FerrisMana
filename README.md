@@ -21,3 +21,6 @@ Abra o `index.html` no navegador. Não precisa de servidor nem de instalação.
 Nuvens (machado) · Montanhas (lança, esquiva) · Terra com árvores e castelos (cura) · Caverna (gelo) · Inferno (fogo e pulo duplo). Cada nível tem a própria entrada (colunas 92, 24, 70 e 112). Subir da Terra às Montanhas e às Nuvens exige o pulo duplo.
 
 Inimigos: soldado, arqueiro, golem, morcego (mergulho), mago (tiro triplo e teletransporte), javali (investida) e diabrete (bombas em arco). Chefões: Dragão (nuvens), Verme (caverna), Guardião (inferno). Com as 3 almas, o portão no início se abre.
+
+## Rolar, correr e remapear
+Rolar: aperte ↓ duas vezes rápido (invulnerável). Atacar rolando = Giro Cortante; atacar logo após rolar = Corte Ascendente. Correr: segure Ctrl. Todas as teclas podem ser trocadas em Controles (menu inicial ou pausa) e ficam salvas no navegador.
