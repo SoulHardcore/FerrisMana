@@ -1,6 +1,19 @@
 'use strict';
 const C=document.getElementById('c'),g=C.getContext('2d'),ov=document.getElementById('ov');
-const KEYS='<div class="k"><b>A / D ou setas</b><span>Mover</span><b>Espaço / W</b><span>Pulo e pulo duplo</span><b>Shift</b><span>Esquiva</span><b>Mouse</b><span>Mira todos os ataques</span><b>J ou clique esquerdo</b><span>Ataque básico (espada: combo de 3)</span><b>K ou clique direito</b><span>Arremessar lança ou machado</span><b>L, F ou clique do meio</b><span>Usar magia</span><b>H</b><span>Curar (atalho)</span><b>1, 2, 3 ou Q</b><span>Espada, lança, machado</span><b>R, E ou Tab</b><span>Trocar magia</span><b>S ou seta para baixo</b><span>Falar com lojas</span><b>T</b><span>Voltar ao último ponto salvo</span><b>P ou Esc</b><span>Pausar</span></div>';
+function keyName(c){const m={ControlLeft:'Ctrl esq.',ControlRight:'Ctrl dir.',ShiftLeft:'Shift esq.',ShiftRight:'Shift dir.',Space:'Espaço',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',m0:'Mouse esq.',m1:'Mouse dir.',m2:'Mouse meio',AltLeft:'Alt esq.',AltRight:'Alt dir.'};return m[c]||c.replace(/^Key/,'').replace(/^Digit/,'')}
+function keysHtml(){const f=k=>BIND[k].map(keyName).join(' / ')||'—';
+ return '<div class="k"><b>'+f('left')+' · '+f('right')+'</b><span>Mover</span><b>'+f('jump')+'</b><span>Pulo e pulo duplo</span><b>'+f('run')+'</b><span>Correr (segure)</span><b>'+f('down')+' 2x</b><span>Rolar; atacar rolando = Giro, atacar logo após = Corte Ascendente</span><b>'+f('dash')+'</b><span>Esquiva</span><b>Mouse</b><span>Mira todos os ataques</span><b>'+f('attack')+'</b><span>Ataque básico (espada: combo de 3)</span><b>'+f('skill')+'</b><span>Arremessar lança ou machado</span><b>'+f('magic')+'</b><span>Usar magia</span><b>'+f('heal')+'</b><span>Curar (atalho)</span><b>'+f('w1')+' '+f('w2')+' '+f('w3')+' / '+f('weapon')+'</b><span>Espada, lança, machado</span><b>'+f('mnext')+'</b><span>Trocar magia</span><b>'+f('down')+'</b><span>Falar com lojas</span><b>'+f('teleport')+'</b><span>Voltar ao último ponto salvo</span><b>P ou Esc</b><span>Pausar</span></div>'}
+let capT=null,back='title';
+function saveBind(){try{localStorage.setItem('fm_bind',JSON.stringify(BIND))}catch(e){}}
+function setKey(a,code){for(const o in BIND)BIND[o]=BIND[o].filter(x=>x!=code);BIND[a]=[code,...BIND[a].filter(x=>/^m[0-9]$/.test(x))];saveBind()}
+function showKeys(from){back=from;G.st='keys';ov.style.display='flex';
+ let h='<h2>Controles</h2><p>Clique em uma ação e aperte a nova tecla. Esc cancela.</p><div class="kb">';
+ for(const k in BIND_NM)h+='<button data-k="'+k+'"'+(capT==k?' class="on"':'')+'><span>'+BIND_NM[k]+'</span><b>'+(capT==k?'aperte uma tecla...':(BIND[k].map(keyName).join(' / ')||'—'))+'</b></button>';
+ h+='</div><p class="hint">Rolar: aperte ↓ duas vezes rápido (ou defina uma tecla em "Rolar"). Atenção: Ctrl+W fecha a aba do navegador, então prefira outra tecla para correr se usar W para pular.</p><button id="rs">Restaurar padrão</button><button id="bk">Voltar</button>';
+ ov.innerHTML=h;
+ ov.querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>{capT=b.dataset.k;showKeys(back)});
+ document.getElementById('rs').onclick=()=>{BIND=JSON.parse(JSON.stringify(BIND_DEF));saveBind();capT=null;showKeys(back)};
+ document.getElementById('bk').onclick=()=>{capT=null;show(back)}}
 const SC=[1.3,1.15,1,1.3,1.6];
 const NM={F:'Ferreiro',M:'Mago',H:'Curandeiro'};
 const ITEMS={F:[['Afiar lâminas (+15% de dano)',p=>40+p.wl*45,p=>p.wl++,p=>p.wl<6]],
@@ -15,10 +28,10 @@ function newGame(){G.lv=new Level();G.pl=new Player();G.pr=[];G.pa=[];G.ft=[];G.
  en.push(new Enemy('drake',75,FL[0]-12),new Enemy('worm',98,FL[3]-1),new Enemy('boss',98,FL[4]-1));
  en.forEach(e=>{const f=e.boss?1.2:SC[zoneY(e.y)];e.hp=e.maxhp=Math.round(e.hp*f);e.xp=Math.round(e.xp*f);e.gold=Math.round(e.gold*f)});G.en=en}
 function show(k){G.st=k;ov.style.display='flex';let h;
- if(k=='title')h='<h1>FerrisMana</h1><p>Ache o Pulo Duplo no Inferno para subir às montanhas e nuvens. Derrote os 3 chefões e leve as almas ao portão do início.</p>'+KEYS+'<p>Você começa só com a espada. Ache os altares, junte ouro e compre melhorias nas lojas.</p><button id="b">Jogar</button>';
- else if(k=='pause')h='<h2>Pausado</h2>'+KEYS+'<button id="b">Continuar</button>';
+ if(k=='title')h='<h1>FerrisMana</h1><p>Ache o Pulo Duplo no Inferno para subir às montanhas e nuvens. Derrote os 3 chefões e leve as almas ao portão do início.</p>'+keysHtml()+'<p>Você começa só com a espada. Ache os altares, junte ouro e compre melhorias nas lojas.</p><button id="b">Jogar</button><button id="kc">Controles</button>';
+ else if(k=='pause')h='<h2>Pausado</h2>'+keysHtml()+'<button id="b">Continuar</button><button id="kc">Controles</button>';
  else h='<h1>Vitória!</h1><p>As três almas abriram o portão e a forja volta a arder.</p><button id="b">Jogar de novo</button>';
- ov.innerHTML=h;const b=document.getElementById('b');b.onclick=k=='pause'?resume:start;b.focus()}
+ ov.innerHTML=h;const b=document.getElementById('b');b.onclick=k=='pause'?resume:start;const kc=document.getElementById('kc');if(kc)kc.onclick=()=>showKeys(k);b.focus()}
 function start(){newGame();ov.style.display='none';G.st='play';Input.clear()}
 function resume(){ov.style.display='none';G.st='play'}
 function respawn(){const P=G.pl;P.hp=P.mhp;P.dead=0;P.x=P.sp.x;P.y=P.sp.y;P.vx=P.vy=0;P.inv=90;P.atk=null;P.thrown=null;P.gold=Math.floor(P.gold*.9);G.pr=[];resume()}
@@ -34,7 +47,7 @@ function poi(){const P=G.pl,px=P.x+11,fy=P.y+40;G.near=null;
  for(const o of G.lv.chests)if(!o.t&&Math.abs(px-o.x-14)<26&&Math.abs(P.y+40-o.y)<30){o.t=1;P.gain(10,40+G.zone*30,o.x,o.y-20);burst(o.x+14,o.y-10,24,['#ffd24a','#fff'],4,40,5)}
  if(Math.abs(px-7*T)<90&&Math.abs(fy-FL[2]*T)<140&&G.lv.at(7,FL[2]-1)==5){if(G.souls>=3){G.lv.R(7,FL[2]-12,1,12,0);shake(10);G.msg={t:200,a:'O portão se abriu!',b:'Entre na forja'}}else{G.tip='Portão selado: faltam '+(3-G.souls)+' alma(s) de chefão';G.tipT=2}}
  if(G.souls>=3&&px<5*T&&!G.winT)G.winT=90;
- if(G.near&&Input.hit('KeyS','ArrowDown'))openShop(G.near)}
+ if(G.near&&Input.hit('down'))openShop(G.near)}
 
 /* ---------- Atualização ---------- */
 function update(){G.tm++;if(G.hs>0){G.hs--;return}
@@ -97,16 +110,18 @@ function hud(){const P=G.pl;
  g.fillStyle='rgba(0,0,0,.55)';g.fillRect(224,14,34,34);const m=MAGICS[P.mi];g.fillStyle=P.ab[m.k]?m.col:'#444';g.beginPath();g.arc(241,31,10,0,6.28);g.fill();g.fillStyle='#000';g.font='bold 12px Georgia';g.textAlign='center';g.fillText('FGC'[P.mi],241,35);
  g.fillStyle='rgba(0,0,0,.55)';g.fillRect(10,76,130,26);g.save();g.translate(26,92);g.scale(.35,.35);drawWeapon(P.wi,P.wi==1?1.2:.9,P.wi==1?10:0);g.restore();
  g.fillStyle='#ffe9c4';g.font='13px Georgia';g.textAlign='left';g.fillText(WEAPONS[P.wi].n+(P.thrown&&P.thrown.wi==P.wi?' (fora)':''),42,94);
- g.fillStyle='rgba(255,255,255,.6)';g.font='11px Georgia';g.textAlign='center';g.fillText('A/D mover · Espaço pular · Shift esquiva · mouse mira · J/K/L ataque · H cura · 1-3 arma · R magia · T voltar · P pausa',VW/2,VH-8);
+ g.fillStyle='rgba(255,255,255,.6)';g.font='11px Georgia';g.textAlign='center';g.fillText('Mover · pular · ↓↓ rolar · Ctrl correr · Shift esquiva · mouse mira · ataque, magia e cura · P pausa (teclas em Controles)',VW/2,VH-8);
  if(0){g.fillStyle='#9fe0f0';g.font='13px Georgia';g.fillText('Preso? Aperte T para voltar ao último ponto salvo',VW/2,VH-70)}
  if(G.tipT>0){G.tipT--;g.fillStyle='#ffd36b';g.font='14px Georgia';g.fillText(G.tip,VW/2,VH-30)}
- if(G.near&&G.st=='play'){g.fillStyle='#ffd36b';g.font='14px Georgia';g.fillText('S: falar com o '+NM[G.near.k],VW/2,VH-52)}
+ if(G.near&&G.st=='play'){g.fillStyle='#ffd36b';g.font='14px Georgia';g.fillText(BIND.down.map(keyName).join(' / ')+': falar com o '+NM[G.near.k],VW/2,VH-52)}
  const b=G.boss;if(b&&!b.dead){g.fillStyle='rgba(0,0,0,.6)';g.fillRect(VW/2-200,14,400,18);g.fillStyle='#5a1fa0';g.fillRect(VW/2-198,16,396*cl(b.hp/b.maxhp,0,1),14);g.fillStyle='#fff';g.font='12px Georgia';g.fillText(b.type=='drake'?'Dragão das Alturas':b.type=='worm'?'Verme das Profundezas':'Guardião da Forja',VW/2,27)}
  if(G.msg.t>0){G.msg.t--;g.globalAlpha=Math.min(1,G.msg.t/30);g.fillStyle='rgba(0,0,0,.6)';g.fillRect(VW/2-230,150,460,70);g.fillStyle='#ffd36b';g.font='bold 24px Georgia';g.textAlign='center';g.fillText(G.msg.a,VW/2,182);g.fillStyle='#fff';g.font='14px Georgia';g.fillText(G.msg.b,VW/2,206);g.globalAlpha=1}
  if(G.banner>0&&G.st=='play'){g.globalAlpha=Math.min(1,G.banner/40);g.fillStyle='#ffe9c4';g.font='bold 30px Georgia';g.textAlign='center';g.strokeStyle='#000';g.lineWidth=4;g.strokeText(ZN[G.zone],VW/2,110);g.fillText(ZN[G.zone],VW/2,110);g.globalAlpha=1;g.lineWidth=1}}
 
 /* ---------- Entrada e laço principal ---------- */
-addEventListener('keydown',e=>{if(!Input.k[e.code])Input.p[e.code]=1;Input.k[e.code]=1;if(['Space','ArrowUp','ArrowDown','Tab'].includes(e.code))e.preventDefault();
+addEventListener('keydown',e=>{
+ if(G.st=='keys'){if(capT){e.preventDefault();if(e.code!='Escape')setKey(capT,e.code);capT=null;showKeys(back)}else if(e.code=='Escape')show(back);return}
+ if(!Input.k[e.code])Input.p[e.code]=1;Input.k[e.code]=1;if(G.st=='play'&&!/^F[0-9]/.test(e.code))e.preventDefault();
  if(e.code=='KeyP'||e.code=='Escape'){if(G.st=='play')show('pause');else if(G.st=='pause'||G.st=='shop')resume()}});
 addEventListener('keyup',e=>{Input.k[e.code]=0});
 addEventListener('blur',()=>{if(G.st=='play')show('pause')});
