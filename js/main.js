@@ -2,7 +2,7 @@
 const C=document.getElementById('c'),g=C.getContext('2d'),ov=document.getElementById('ov');
 function keyName(c){const m={ControlLeft:'Ctrl esq.',ControlRight:'Ctrl dir.',ShiftLeft:'Shift esq.',ShiftRight:'Shift dir.',Space:'Espaço',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',m0:'Mouse esq.',m1:'Mouse dir.',m2:'Mouse meio',AltLeft:'Alt esq.',AltRight:'Alt dir.'};return m[c]||c.replace(/^Key/,'').replace(/^Digit/,'')}
 function keysHtml(){const f=k=>BIND[k].map(keyName).join(' / ')||'—';
- return '<div class="k"><b>'+f('left')+' · '+f('right')+'</b><span>Mover</span><b>'+f('jump')+'</b><span>Pulo e pulo duplo</span><b>'+f('run')+'</b><span>Correr (segure)</span><b>'+f('down')+' 2x</b><span>Rolar; atacar rolando = Giro, atacar logo após = Corte Ascendente</span><b>'+f('dash')+'</b><span>Esquiva</span><b>Mouse</b><span>Mira todos os ataques</span><b>'+f('attack')+'</b><span>Ataque básico (espada: combo de 3)</span><b>'+f('skill')+'</b><span>Arremessar lança ou machado</span><b>'+f('magic')+'</b><span>Usar magia</span><b>'+f('heal')+'</b><span>Curar (atalho)</span><b>'+f('w1')+' '+f('w2')+' '+f('w3')+' / '+f('weapon')+'</b><span>Espada, lança, machado</span><b>'+f('mnext')+'</b><span>Trocar magia</span><b>'+f('down')+'</b><span>Falar com lojas</span><b>'+f('teleport')+'</b><span>Voltar ao último ponto salvo</span><b>P ou Esc</b><span>Pausar</span></div>'}
+ return '<div class="k"><b>'+f('left')+' · '+f('right')+'</b><span>Mover</span><b>'+f('jump')+'</b><span>Pulo e pulo duplo</span><b>'+f('run')+'</b><span>Correr (segure)</span><b>'+f('down')+' 2x</b><span>Rolar; atacar rolando = Giro, atacar logo após = Corte Ascendente</span><b>'+f('dash')+'</b><span>Dash na direção do mouse (recarga no HUD)</span><b>Mouse</b><span>Mira todos os ataques</span><b>'+f('attack')+'</b><span>Ataque básico (espada: combo de 3)</span><b>'+f('skill')+'</b><span>Arremessar lança ou machado</span><b>'+f('magic')+'</b><span>Usar magia</span><b>'+f('heal')+'</b><span>Curar (atalho)</span><b>'+f('w1')+' '+f('w2')+' '+f('w3')+' / '+f('weapon')+'</b><span>Espada, lança, machado</span><b>'+f('mnext')+'</b><span>Trocar magia</span><b>'+f('down')+'</b><span>Falar com lojas</span><b>'+f('teleport')+'</b><span>Voltar ao último ponto salvo</span><b>P ou Esc</b><span>Pausar</span></div>'}
 let capT=null,back='title';
 function saveBind(){try{localStorage.setItem('fm_bind',JSON.stringify(BIND))}catch(e){}}
 function setKey(a,code){for(const o in BIND)BIND[o]=BIND[o].filter(x=>x!=code);BIND[a]=[code,...BIND[a].filter(x=>/^m[0-9]$/.test(x))];saveBind()}
@@ -23,10 +23,11 @@ const ITEMS={F:[['Afiar lâminas (+15% de dano)',p=>40+p.wl*45,p=>p.wl++,p=>p.wl
 /* ---------- Início e fluxo ---------- */
 function newGame(){G.lv=new Level();G.pl=new Player();G.pr=[];G.pa=[];G.ft=[];G.boss=null;G.winT=0;G.souls=0;G.zone=2;G.banner=120;G.cam.x=0;G.cam.y=SURF*T-VH+100;
  const en=[],L=G.lv,TY=[['bat','mage','archer','bat'],['boar','archer','boar','mage','sword'],['sword','archer','sword','boar','golem'],['bat','golem','mage','bat','sword'],['imp','golem','imp','bat','mage']];
- for(let l=0;l<5;l++)for(let c=24+l*2;c<132;c+=8){if(sh(l,c)||[...ALT,...SHOPS].some(k=>k.l==l&&Math.abs(c-k.c)<5)||(l==2&&(c<30||(c>91&&c<106)||(c>117&&c<128)))||(l==0&&c>64&&c<90)||((l==3||l==4)&&c>88&&c<110)||(l!=2&&c>=63&&(c-63)%11<3))continue;
+ for(let l=0;l<5;l++)for(let c0=24+l*2;c0<MW-8;c0+=12){const c=c0+((c0*7+l*3)%6);
+  if(sh(l,c)||[...ALT,...SHOPS].some(k=>k.l==l&&Math.abs(c-k.c)<5)||(l==2&&(c<30||CASTLES.some(x=>c>x-3&&c<x+9)))||((l==0||l>=3)&&c>1195)||(l!=2&&c>=63&&(c-63)%11<3))continue;
   const q=TY[l];en.push(new Enemy(q[(c*7+(c>>2))%q.length],c,L.gt[l][c]-1))}
- en.push(new Enemy('drake',75,FL[0]-12),new Enemy('worm',98,FL[3]-1),new Enemy('boss',98,FL[4]-1));
- en.forEach(e=>{const f=e.boss?1.2:SC[zoneY(e.y)];e.hp=e.maxhp=Math.round(e.hp*f);e.xp=Math.round(e.xp*f);e.gold=Math.round(e.gold*f)});G.en=en}
+ en.push(new Enemy('drake',1250,FL[0]-12),new Enemy('worm',1260,FL[3]-1),new Enemy('boss',1300,FL[4]-1));
+ en.forEach(e=>{const f=(e.boss?1.2:SC[zoneY(e.y)])*(e.boss||e.mini?1:1+e.x/(MW*T)*.9);e.hp=e.maxhp=Math.round(e.hp*f);e.xp=Math.round(e.xp*f);e.gold=Math.round(e.gold*f)});G.en=en}
 function show(k){G.st=k;ov.style.display='flex';let h;
  if(k=='title')h='<h1>FerrisMana</h1><p>Ache o Pulo Duplo no Inferno para subir às montanhas e nuvens. Derrote os 3 chefões e leve as almas ao portão do início.</p>'+keysHtml()+'<p>Você começa só com a espada. Ache os altares, junte ouro e compre melhorias nas lojas.</p><button id="b">Jogar</button><button id="kc">Controles</button>';
  else if(k=='pause')h='<h2>Pausado</h2>'+keysHtml()+'<button id="b">Continuar</button><button id="kc">Controles</button>';
@@ -51,7 +52,7 @@ function poi(){const P=G.pl,px=P.x+11,fy=P.y+40;G.near=null;
 
 /* ---------- Atualização ---------- */
 function update(){G.tm++;if(G.hs>0){G.hs--;return}
- const P=G.pl;P.update();poi();G.en.forEach(e=>e.update());G.pr.forEach(p=>p.update());
+ const P=G.pl;P.update();poi();G.en.forEach(e=>{if(e.boss||e.mini||(Math.abs(e.x-P.x)<1400&&Math.abs(e.y-P.y)<900))e.update()});G.pr.forEach(p=>p.update());
  G.pr=G.pr.filter(p=>!p.dead);G.en=G.en.filter(e=>!e.dead);
  G.pa.forEach(p=>p.update());G.pa=G.pa.filter(p=>p.l>0);G.ft.forEach(f=>f.update());G.ft=G.ft.filter(f=>f.l>0);
  const cam=G.cam;
@@ -83,7 +84,7 @@ function castle(x,y){const w=190;g.fillStyle='#3a3650';g.fillRect(x,y,w,50);g.fi
  g.fillStyle='#ffd36b';for(const[wx,wy]of[[x+14,y-100],[x+w-32,y-100],[x+60,y-60],[x+w-72,y-60]])g.fillRect(wx,wy,8,14);
  g.fillStyle='#14101c';g.fillRect(x+w/2-16,y-46,32,46);g.beginPath();g.arc(x+w/2,y-46,16,Math.PI,0);g.fill()}
 function drawPOI(){const y=SURF*T,P=G.pl;
- g.globalCompositeOperation='lighter';for(let i=0;i<4;i++){const bx=SHAFT[i]*T,by=FL[i]*T,gr=g.createLinearGradient(0,by-360,0,by+130);gr.addColorStop(0,'rgba(255,240,180,0)');gr.addColorStop(1,'rgba(255,240,180,.17)');g.fillStyle=gr;g.fillRect(bx,by-360,16*T,490)}g.globalCompositeOperation='source-over';
+ g.globalCompositeOperation='lighter';for(let i=0;i<4;i++)for(const sx of SHAFT[i]){const bx=sx*T,by=FL[i]*T;if(bx+16*T<G.cam.x||bx>G.cam.x+VW)continue;const gr=g.createLinearGradient(0,by-360,0,by+130);gr.addColorStop(0,'rgba(255,240,180,0)');gr.addColorStop(1,'rgba(255,240,180,.17)');g.fillStyle=gr;g.fillRect(bx,by-360,16*T,490)}g.globalCompositeOperation='source-over';
  for(const a of ALT){const x=a.c*T+16,y=a.r*T;g.fillStyle='#555';g.fillRect(x-16,y-12,32,12);g.fillStyle='#777';g.fillRect(x-10,y-22,20,10);
   if(!P.ab[a.k]){const oy=y-44+Math.sin(G.tm/20)*4;g.globalCompositeOperation='lighter';const r=g.createRadialGradient(x,oy,0,x,oy,36);r.addColorStop(0,'#fff');r.addColorStop(.4,AC[a.k]);r.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=r;g.beginPath();g.arc(x,oy,36,0,6.28);g.fill();g.globalCompositeOperation='source-over'}}
  for(const o of G.lv.chests)if(!o.t){g.fillStyle='#8a5a20';g.fillRect(o.x,o.y-16,28,16);g.fillStyle='#ffd24a';g.fillRect(o.x,o.y-16,28,5);g.fillRect(o.x+12,o.y-12,4,6)}
@@ -92,7 +93,7 @@ function drawPOI(){const y=SURF*T,P=G.pl;
 function render(){g.setTransform(1,0,0,1,0,0);if(!G.lv){g.fillStyle='#000';g.fillRect(0,0,VW,VH);return}
  const P=G.pl,cam=G.cam;drawBG();
  g.save();g.translate(-Math.round(cam.x)+rnd(-G.sh,G.sh),-Math.round(cam.y)+rnd(-G.sh,G.sh));
- G.lv.draw(cam.x,cam.y);drawPOI();G.en.forEach(e=>e.draw());G.pr.forEach(p=>p.draw());P.draw();G.pa.forEach(p=>p.draw());
+ G.lv.draw(cam.x,cam.y);drawPOI();G.en.forEach(e=>{if(e.x>cam.x-140&&e.x<cam.x+VW+140&&e.y>cam.y-140&&e.y<cam.y+VH+140)e.draw()});G.pr.forEach(p=>p.draw());P.draw();G.pa.forEach(p=>p.draw());
  g.globalCompositeOperation='lighter';const lg=g.createRadialGradient(P.x+11,P.y+20,0,P.x+11,P.y+20,130);lg.addColorStop(0,'rgba(255,190,110,.22)');lg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=lg;g.fillRect(P.x-120,P.y-110,260,260);g.globalCompositeOperation='source-over';
  G.ft.forEach(f=>f.draw());g.restore();
  const px=P.x+11-cam.x,py=P.y+20-cam.y,dk=cl([.04,.08,.1,.6,.5][G.zone],0,.85),lr=g.createRadialGradient(px,py,60,px,py,520);
@@ -110,7 +111,12 @@ function hud(){const P=G.pl;
  g.fillStyle='rgba(0,0,0,.55)';g.fillRect(224,14,34,34);const m=MAGICS[P.mi];g.fillStyle=P.ab[m.k]?m.col:'#444';g.beginPath();g.arc(241,31,10,0,6.28);g.fill();g.fillStyle='#000';g.font='bold 12px Georgia';g.textAlign='center';g.fillText('FGC'[P.mi],241,35);
  g.fillStyle='rgba(0,0,0,.55)';g.fillRect(10,76,130,26);g.save();g.translate(26,92);g.scale(.35,.35);drawWeapon(P.wi,P.wi==1?1.2:.9,P.wi==1?10:0);g.restore();
  g.fillStyle='#ffe9c4';g.font='13px Georgia';g.textAlign='left';g.fillText(WEAPONS[P.wi].n+(P.thrown&&P.thrown.wi==P.wi?' (fora)':''),42,94);
- g.fillStyle='rgba(255,255,255,.6)';g.font='11px Georgia';g.textAlign='center';g.fillText('Mover · pular · ↓↓ rolar · Ctrl correr · Shift esquiva · mouse mira · ataque, magia e cura · P pausa (teclas em Controles)',VW/2,VH-8);
+ {const dq=P.ab.dash?1-P.dcd/DCD:0,dx=158,dy=89;g.fillStyle='rgba(0,0,0,.55)';g.beginPath();g.arc(dx,dy,14,0,6.28);g.fill();g.lineWidth=4;g.strokeStyle='#2a3a4a';g.beginPath();g.arc(dx,dy,9,0,6.28);g.stroke();g.strokeStyle=P.ab.dash?(dq>=1?'#7bd8ff':'#3a7aa8'):'#555';g.beginPath();g.arc(dx,dy,9,-1.5708,-1.5708+6.283*dq);g.stroke();g.lineWidth=1;g.fillStyle=dq>=1?'#fff':'#9ab';g.font='8px Georgia';g.textAlign='center';g.fillText(P.ab.dash?'DASH':'--',dx,dy+3)}
+ {const x0=VW-174,y0=56,mw=160,mh=60;g.fillStyle='rgba(0,0,0,.6)';g.fillRect(x0-2,y0-2,mw+4,mh+4);for(let l=0;l<5;l++){g.fillStyle=PAL[l][0];g.fillRect(x0,y0+l*12,mw,11)}
+  for(const a of ALT)if(!P.ab[a.k]){g.fillStyle='#ffe27a';g.fillRect(x0+a.c/MW*mw-1,y0+a.l*12+4,3,3)}
+  for(const e of G.en)if((e.boss||e.mini)&&!e.dead){g.fillStyle='#c050ff';g.fillRect(x0+e.x/(MW*T)*mw-2,y0+e.y/(MH*T)*mh-2,4,4)}
+  g.fillStyle='#fff';g.fillRect(x0+P.x/(MW*T)*mw-2,y0+P.y/(MH*T)*mh-2,4,4)}
+ g.fillStyle='rgba(255,255,255,.6)';g.font='11px Georgia';g.textAlign='center';g.fillText('Mover · pular · ↓↓ rolar · Ctrl correr · Shift dash · mouse mira · ataque, magia e cura · P pausa (teclas em Controles)',VW/2,VH-8);
  if(0){g.fillStyle='#9fe0f0';g.font='13px Georgia';g.fillText('Preso? Aperte T para voltar ao último ponto salvo',VW/2,VH-70)}
  if(G.tipT>0){G.tipT--;g.fillStyle='#ffd36b';g.font='14px Georgia';g.fillText(G.tip,VW/2,VH-30)}
  if(G.near&&G.st=='play'){g.fillStyle='#ffd36b';g.font='14px Georgia';g.fillText(BIND.down.map(keyName).join(' / ')+': falar com o '+NM[G.near.k],VW/2,VH-52)}
