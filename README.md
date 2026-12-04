@@ -27,3 +27,6 @@ Rolar: aperte ↓ duas vezes rápido (invulnerável). Atacar rolando = Giro Cort
 
 ## Mundo grande e habilidades
 O mundo tem 1400 colunas de largura (10x), com várias escadas entre os níveis, lojas e baús espalhados, minimapa no canto e inimigos mais fortes quanto mais à direita. O dash segue o mouse e tem indicador de recarga. Dash: espada solta uma onda ')', lança solta '==>>>' e machado solta um machado gigante '(>|<)'. No ar: espada gira na horizontal, lança faz um arco e machado mergulha no chão com onda de choque.
+
+## Castelos e verificação do mundo
+Cada castelo tem um salão de passagem no nível do chão (4 blocos de altura, as duas pontas abertas) e torres sólidas por cima, então nunca bloqueiam o caminho. Os dois lados de cada poço são ligados pelo degrau do topo. Para conferir o mundo, rode `node tools/verificar-mundo.js`: ele valida a conectividade (pulo simples: 3 blocos; pulo duplo: 6 blocos), os castelos, o ponto de entrada, altares e lojas, e simula o personagem atravessando cada castelo. O jogo também confere o mundo ao iniciar e avisa no console se algo estiver errado.

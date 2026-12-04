@@ -4,8 +4,8 @@ function rr(x,y,w,h,a,b,c,d){g.beginPath();g.moveTo(x+a,y);g.lineTo(x+w-b,y);if(
 class Level{
  constructor(){
   const m=this.m=new Uint8Array(MW*MH),R=(x,y,w,h,v)=>{for(let j=Math.max(0,y);j<Math.min(MH,y+h);j++)for(let i=Math.max(0,x);i<Math.min(MW,x+w);i++)m[j*MW+i]=v};this.R=R;
-  this.top=[];this.chests=[];this.castles=[];this.spots=[];this.gt=[[],[],[],[],[]];
-  const near=(l,c,d)=>[...ALT,...SHOPS].some(k=>k.l==l&&Math.abs(c-k.c)<d),cz=c=>CASTLES.some(x=>c>x-3&&c<x+9),arena=(l,c)=>(l==0||l>=3)&&c>1195;
+  this.top=[];this.chests=[];this.castles=[];this.spots=[];this.gt=[[],[],[],[],[]];this.halls=[];
+  const near=(l,c,d)=>[...ALT,...SHOPS].some(k=>k.l==l&&Math.abs(c-k.c)<d),cz=c=>CASTLES.some(x=>c>x-3&&c<x+CW+3),arena=(l,c)=>(l==0||l>=3)&&c>1195;
   for(let l=0;l<5;l++){const F=FL[l],gt=this.gt[l];
    for(let c=0;c<MW;c++){let h=0;
     if(l==2&&!(c<42||near(2,c,6)||sh(2,c)||cz(c)||c>MW-8))h=Math.max(0,Math.round(3+3*Math.sin(c/7)+2*Math.sin(c/19)+1.5*Math.sin(c/53+2)));
@@ -13,12 +13,15 @@ class Level{
    if(l==2){for(let c=1;c<MW;c++)gt[c]=Math.max(gt[c],gt[c-1]-1);for(let c=MW-2;c>=0;c--)gt[c]=Math.max(gt[c],gt[c+1]-1)}
    for(let c=0;c<MW;c++)R(c,gt[c],1,F+4-gt[c],1);
    for(const s of SHAFT[l]||[])R(s,F,16,4,0); /* poços para o nível de baixo */
-   if(l>0)for(const x0 of SHAFT[l-1]){const st=l<3?5:3,n=l<3?7:11;for(let k=1;k<=n;k++)R(x0+(k%2?0:9),F-st*k,7,1,1)} /* degraus até o nível de cima: 5 blocos (pulo duplo) até as montanhas e nuvens, 3 nos demais */
+   if(l>0)for(const x0 of SHAFT[l-1]){const st=l<3?5:3,n=l<3?7:11;for(let k=1;k<=n;k++)R(x0+(k%2?0:9),F-st*k,7,1,1);R(x0+9,F-st*n,7,1,1)} /* degraus até o nível de cima: 5 blocos (pulo duplo) até as montanhas e nuvens, 3 nos demais; o degrau do topo existe dos dois lados e serve de ponte sobre o poço */
    const cc=[];for(let c=60+l*13;c<MW-20;c+=97){let q=c;while(sh(l,q)||near(l,q,6)||(l==2&&cz(q)))q+=5;if(q<MW-20&&!arena(l,q))cc.push(q)}
    for(const q of cc)this.chests.push({x:q*T,y:gt[q]*T,t:0});
    if(l!=2)for(let c=63;c<MW-10;c+=11)if(!near(l,c,6)&&!sh(l,c)&&!arena(l,c)&&!cc.some(q=>Math.abs(q-c)<4))R(c,F-3,2,3,1);
-   if(l==2)for(const c of CASTLES){const t=gt[c];R(c,t-3,6,3,4);R(c,t-5,1,2,4);R(c+5,t-5,1,2,4)} /* castelos sólidos */
+   if(l==2)for(const c of CASTLES){const t=gt[c];R(c,t-6,CW,2,4);R(c,t-10,2,4,4);R(c+CW-2,t-10,2,4,4);R(c+3,t-9,CW-6,3,4);R(c,t-11,1,1,4);R(c+CW-1,t-11,1,1,4);this.halls.push([c,c+CW,t-4,t])} /* castelo com salão de passagem: 4 blocos de altura livres e as duas pontas abertas */
   }
+  for(const o of[...ALT,...SHOPS])R(o.c-1,o.r-6,6,6,0); /* espaço livre em altares e lojas */
+  R(8,FL[2]-11,15,11,0); /* área livre no ponto de entrada do jogador */
+  for(const q of this.chests)R(Math.floor(q.x/T)-1,q.y/T-3,4,3,0);
   R(0,0,MW,1,1);R(0,0,1,MH,1);R(MW-1,0,1,MH,1);
   R(7,FL[2]-12,1,12,5); /* portão das 3 almas, no início */
  }
@@ -32,7 +35,8 @@ class Level{
  draw(cx,cy){
   const c0=Math.floor(cx/T),c1=c0+31,r0=Math.max(0,Math.floor(cy/T)-3),r1=Math.min(MH,r0+25);
   for(let r=r0;r<r1;r++)for(let c=c0;c<=c1&&c<MW;c++){const t=this.m[r*MW+c],x=c*T,y=r*T;
-   if(!t){if(zoneY(y)>2){g.fillStyle='#0c0a14';g.fillRect(x,y,T,T);if((c*5+r*3)%7==0){g.fillStyle='rgba(255,255,255,.04)';g.fillRect(x+4,y+4,10,10)}}if(this.at(c,r+1)>0){g.fillStyle=PAL[zoneY(y)][0];if(this.at(c-1,r)>0){g.beginPath();g.moveTo(x,y+T);g.lineTo(x+11,y+T);g.arc(x+11,y+T-11,11,Math.PI/2,Math.PI);g.fill()}if(this.at(c+1,r)>0){g.beginPath();g.moveTo(x+T,y+T);g.lineTo(x+T-11,y+T);g.arc(x+T-11,y+T-11,11,Math.PI/2,0,true);g.fill()}}continue}
+   if(!t){for(const h of this.halls)if(c>=h[0]&&c<h[1]&&r>=h[2]&&r<h[3]){g.fillStyle='#161222';g.fillRect(x,y,T,T);if(r==h[2]&&c%4==1){g.fillStyle='#ffb347';g.fillRect(x+14,y+2,4,7);g.fillStyle='rgba(255,180,70,.15)';g.fillRect(x-8,y,48,26)}break}
+    if(zoneY(y)>2){g.fillStyle='#0c0a14';g.fillRect(x,y,T,T);if((c*5+r*3)%7==0){g.fillStyle='rgba(255,255,255,.04)';g.fillRect(x+4,y+4,10,10)}}if(this.at(c,r+1)>0){g.fillStyle=PAL[zoneY(y)][0];if(this.at(c-1,r)>0){g.beginPath();g.moveTo(x,y+T);g.lineTo(x+11,y+T);g.arc(x+11,y+T-11,11,Math.PI/2,Math.PI);g.fill()}if(this.at(c+1,r)>0){g.beginPath();g.moveTo(x+T,y+T);g.lineTo(x+T-11,y+T);g.arc(x+T-11,y+T-11,11,Math.PI/2,0,true);g.fill()}}continue}
    if(t==4){const U4=this.at(c,r-1)!=4,L4=this.at(c-1,r)!=4,R4=this.at(c+1,r)!=4;rr(x-.5,y-.5,T+1,T+1,U4&&L4?9:0,U4&&R4?9:0,0,0);g.fillStyle='#4a4668';g.fill();g.fillStyle='#5a5678';g.fillRect(x+5,y+5,10,10);g.fillRect(x+17,y+17,11,11);g.fillStyle='rgba(0,0,0,.3)';g.fillRect(x,y+T-2,T,2);if((c*3+r)%5==0){g.fillStyle='#ffd36b';g.fillRect(x+12,y+9,8,12)}continue}
    if(t==5){g.fillStyle='#1a1226';g.fillRect(x,y,T,T);g.strokeStyle='#6a5a9a';g.strokeRect(x+1.5,y+1.5,T-3,T-3);if(r%4==0){g.fillStyle=((r>>2)%3)<G.souls?'#9be8ff':'#2a2a3a';g.beginPath();g.arc(x+16,y+16,8,0,6.28);g.fill()}continue}
    if(t==2){g.fillStyle='#6b4a30';g.fillRect(x,y,T,T);g.strokeStyle='#2b1a0e';g.lineWidth=2;g.beginPath();g.moveTo(x+4,y+2);g.lineTo(x+16,y+14);g.lineTo(x+10,y+30);g.moveTo(x+16,y+14);g.lineTo(x+30,y+20);g.stroke();g.lineWidth=1;continue}
