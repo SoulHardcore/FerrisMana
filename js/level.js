@@ -5,18 +5,19 @@ class Level{
  constructor(){
   const m=this.m=new Uint8Array(MW*MH),R=(x,y,w,h,v)=>{for(let j=Math.max(0,y);j<Math.min(MH,y+h);j++)for(let i=Math.max(0,x);i<Math.min(MW,x+w);i++)m[j*MW+i]=v};this.R=R;
   this.top=[];this.chests=[];this.castles=[];this.spots=[];this.gt=[[],[],[],[],[]];
-  const near=(l,c,d)=>[...ALT,...SHOPS].some(k=>k.l==l&&Math.abs(c-k.c)<d);
+  const near=(l,c,d)=>[...ALT,...SHOPS].some(k=>k.l==l&&Math.abs(c-k.c)<d),cz=c=>CASTLES.some(x=>c>x-3&&c<x+9),arena=(l,c)=>(l==0||l>=3)&&c>1195;
   for(let l=0;l<5;l++){const F=FL[l],gt=this.gt[l];
    for(let c=0;c<MW;c++){let h=0;
-    if(l==2&&!(c<42||near(2,c,6)||(c>65&&c<91)||(c>93&&c<104)||(c>117&&c<128)||c>132))h=Math.max(0,Math.round(3+3*Math.sin(c/7)+2*Math.sin(c/19)));
+    if(l==2&&!(c<42||near(2,c,6)||sh(2,c)||cz(c)||c>MW-8))h=Math.max(0,Math.round(3+3*Math.sin(c/7)+2*Math.sin(c/19)+1.5*Math.sin(c/53+2)));
     gt[c]=F-h}
    if(l==2){for(let c=1;c<MW;c++)gt[c]=Math.max(gt[c],gt[c-1]-1);for(let c=MW-2;c>=0;c--)gt[c]=Math.max(gt[c],gt[c+1]-1)}
    for(let c=0;c<MW;c++)R(c,gt[c],1,F+4-gt[c],1);
-   if(l<4)R(SHAFT[l],F,16,4,0); /* poço da escada para o nível de baixo */
-   if(l>0){const x0=SHAFT[l-1],st=l<3?5:3,n=l<3?7:11;for(let k=1;k<=n;k++)R(x0+(k%2?0:9),F-st*k,7,1,1)} /* subir p/ montanhas e nuvens exige pulo duplo (degraus de 5 blocos) */ /* degraus zigue-zague até o nível de cima */
-   {const cc=[110,88,60,30,100][l];this.chests.push({x:cc*T,y:gt[cc]*T,t:0})}
-   if(l!=2)for(let c=63;c<132;c+=11)if(!near(l,c,6)&&!sh(l,c)&&!(l==0&&c>64&&c<90)&&!((l==3||l==4)&&c>88&&c<110))R(c,F-3,2,3,1);
-   if(l==2)for(const c of[96,120]){const t=gt[c];R(c,t-3,6,3,4);R(c,t-5,1,2,4);R(c+5,t-5,1,2,4)} /* castelos sólidos */
+   for(const s of SHAFT[l]||[])R(s,F,16,4,0); /* poços para o nível de baixo */
+   if(l>0)for(const x0 of SHAFT[l-1]){const st=l<3?5:3,n=l<3?7:11;for(let k=1;k<=n;k++)R(x0+(k%2?0:9),F-st*k,7,1,1)} /* degraus até o nível de cima: 5 blocos (pulo duplo) até as montanhas e nuvens, 3 nos demais */
+   const cc=[];for(let c=60+l*13;c<MW-20;c+=97){let q=c;while(sh(l,q)||near(l,q,6)||(l==2&&cz(q)))q+=5;if(q<MW-20&&!arena(l,q))cc.push(q)}
+   for(const q of cc)this.chests.push({x:q*T,y:gt[q]*T,t:0});
+   if(l!=2)for(let c=63;c<MW-10;c+=11)if(!near(l,c,6)&&!sh(l,c)&&!arena(l,c)&&!cc.some(q=>Math.abs(q-c)<4))R(c,F-3,2,3,1);
+   if(l==2)for(const c of CASTLES){const t=gt[c];R(c,t-3,6,3,4);R(c,t-5,1,2,4);R(c+5,t-5,1,2,4)} /* castelos sólidos */
   }
   R(0,0,MW,1,1);R(0,0,1,MH,1);R(MW-1,0,1,MH,1);
   R(7,FL[2]-12,1,12,5); /* portão das 3 almas, no início */

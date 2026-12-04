@@ -8,7 +8,7 @@ Abra o `index.html` no navegador. Não precisa de servidor nem de instalação.
 ## Controles
 - A/D ou setas: mover
 - Espaço, W ou seta para cima: pular (pulo duplo após o altar)
-- Shift: esquiva
+- Shift: dash na direção do mouse (indicador de recarga no HUD)
 - Mouse: mira todos os ataques
 - J ou clique esquerdo: ataque básico
 - K ou clique direito: arremessar lança ou machado
@@ -18,9 +18,12 @@ Abra o `index.html` no navegador. Não precisa de servidor nem de instalação.
 - T: voltar ao último ponto salvo; P ou Esc: pausar
 
 ## Mundo (5 níveis verticais)
-Nuvens (machado) · Montanhas (lança, esquiva) · Terra com árvores e castelos (cura) · Caverna (gelo) · Inferno (fogo e pulo duplo). Cada nível tem a própria entrada (colunas 92, 24, 70 e 112). Subir da Terra às Montanhas e às Nuvens exige o pulo duplo.
+Nuvens (machado) · Montanhas (lança, dash) · Terra com árvores e castelos (cura) · Caverna (gelo) · Inferno (fogo e pulo duplo). Cada transição entre níveis tem várias entradas, em lugares diferentes. Subir da Terra às Montanhas e às Nuvens exige o pulo duplo.
 
 Inimigos: soldado, arqueiro, golem, morcego (mergulho), mago (tiro triplo e teletransporte), javali (investida) e diabrete (bombas em arco). Chefões: Dragão (nuvens), Verme (caverna), Guardião (inferno). Com as 3 almas, o portão no início se abre.
 
 ## Rolar, correr e remapear
 Rolar: aperte ↓ duas vezes rápido (invulnerável). Atacar rolando = Giro Cortante; atacar logo após rolar = Corte Ascendente. Correr: segure Ctrl. Todas as teclas podem ser trocadas em Controles (menu inicial ou pausa) e ficam salvas no navegador.
+
+## Mundo grande e habilidades
+O mundo tem 1400 colunas de largura (10x), com várias escadas entre os níveis, lojas e baús espalhados, minimapa no canto e inimigos mais fortes quanto mais à direita. O dash segue o mouse e tem indicador de recarga. Dash: espada solta uma onda ')', lança solta '==>>>' e machado solta um machado gigante '(>|<)'. No ar: espada gira na horizontal, lança faz um arco e machado mergulha no chão com onda de choque.
