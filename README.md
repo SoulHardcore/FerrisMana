@@ -30,3 +30,6 @@ O mundo tem 1400 colunas de largura (10x), com várias escadas entre os níveis,
 
 ## Castelos e verificação do mundo
 Cada castelo tem um salão de passagem no nível do chão (4 blocos de altura, as duas pontas abertas) e torres sólidas por cima, então nunca bloqueiam o caminho. Os dois lados de cada poço são ligados pelo degrau do topo. Para conferir o mundo, rode `node tools/verificar-mundo.js`: ele valida a conectividade (pulo simples: 3 blocos; pulo duplo: 6 blocos), os castelos, o ponto de entrada, altares e lojas, e simula o personagem atravessando cada castelo. O jogo também confere o mundo ao iniciar e avisa no console se algo estiver errado.
+
+## Painel de debug (F2)
+F2 abre e fecha um painel que edita o personagem em tempo real, sem pausar o jogo: status (HP, MP, nível, XP, ouro, níveis de arma, mana e vida), almas dos chefões, todas as habilidades (liga e desliga), invencibilidade, mana infinita, dash sem recarga, curar tudo, eliminar inimigos próximos e teleporte para altares, chefões e qualquer coluna de cada nível. Clique no jogo para devolver o teclado ao personagem.
