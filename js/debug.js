@@ -8,7 +8,7 @@ const DBG={
   if(k=='hp'){v=Math.max(1,v);if(v>P.mhp)P.mhp=v}else if(k=='mp'){v=Math.max(0,v);if(v>P.mmx)P.mmx=v}
   else if(k=='mhp'||k=='mmx')v=Math.max(1,v);else if(k=='lv')v=Math.max(1,Math.floor(v));else v=Math.max(0,v);
   P[k]=v;if(P.hp>P.mhp)P.hp=P.mhp;if(P.mp>P.mmx)P.mp=P.mmx},
- ab(k,on){const P=G.pl,M=['fire','ice','heal'];P.ab[k]=on?1:0;P.ab.sword=1;if(!P.ab[WK[P.wi]])P.wi=0;if(!P.ab[M[P.mi]])P.mi=P.next(M,P.mi)},
+ ab(k,on){const P=G.pl,M=['fire','ice','heal','none'];P.ab[k]=on?1:0;P.ab.sword=1;if(!P.ab[WK[P.wi]])P.wi=0;if(!P.ab[M[P.mi]])P.mi=P.next(M,P.mi)},
  all(on){for(const[k]of DBGAB)DBG.ab(k,on)},
  flag(k,on){G.pl[k]=on?1:0},
  souls(v){G.souls=cl(Math.round(+v)||0,0,3)},
