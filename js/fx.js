@@ -22,6 +22,8 @@ function axeArt(s,al){g.save();g.globalAlpha=al==null?1:al;g.scale(s,s);
  g.strokeStyle='#ffffff';g.lineWidth=2.2;g.lineCap='round';g.beginPath();g.moveTo(15,-40);g.quadraticCurveTo(46,-44,48,-15);g.stroke();
  g.strokeStyle='rgba(40,52,76,.55)';g.lineWidth=1.2;g.beginPath();g.moveTo(21,-8);g.quadraticCurveTo(24,-26,28,-34);g.stroke();
  g.restore()}
+/* Machado de energia (mergulho do machado): aura e arte do machado apontando para +x */
+function drawAxeFx(s,al){g.save();g.globalCompositeOperation='lighter';const r=g.createRadialGradient(10,-12,4,10,-12,60*s);r.addColorStop(0,'rgba(255,200,110,.5)');r.addColorStop(1,'rgba(255,100,30,0)');g.globalAlpha=al==null?1:al;g.fillStyle=r;g.beginPath();g.arc(10,-12,60*s,0,6.28);g.fill();g.restore();axeArt(1.25*s,al)}
 const ELC={fire:['#ff5a1a','#ffb040','#fff2b0'],ice:['#4fc3ff','#cdf4ff','#ffffff'],none:['#7bd8ff','#bfe8ff','#ffffff']};
 function elemHit(e,el){if(el=='fire'){e.burn=Math.max(e.burn||0,210);burst(e.x+e.w/2,e.y+e.h/2,8,['#ff7a2a','#ffd070'],3,22,5,-.02)}else if(el=='ice'){e.slow=Math.max(e.slow||0,200);burst(e.x+e.w/2,e.y+e.h/2,8,['#cdf4ff','#8ee8ff'],3,22,5,0)}}
 function boom(x,y,r,dmg,el,kind){let n=0;const b={x:x-r,y:y-r,w:2*r,h:2*r};
