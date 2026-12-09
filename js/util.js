@@ -3,7 +3,8 @@ const VW=960,VH=576,T=32,MW=1400,MH=180,SURF=104,FL=[32,68,104,140,176],SHAFT=[[
 const rnd=(a,b)=>a+Math.random()*(b-a),cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const ovl=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
 const ALT=[[800,'axe',0],[400,'spear',1],[1000,'dash',1],[250,'heal',2],[700,'ice',3],[900,'fire',4],[500,'dj',4]].map(a=>({c:a[0],k:a[1],l:a[2],r:FL[a[2]]}));
-const ABIL={heal:['Magia de Cura','L, F ou clique do meio · H cura direto'],dj:['Pulo Duplo','Aperte pulo de novo no ar'],spear:['Lança','Tecla 2 · K ou clique direito arremessa'],fire:['Magia de Fogo','Rompe os selos de fogo'],dash:['Dash','Shift avança na direção do mouse'],ice:['Magia de Gelo','Estilhaços que desaceleram'],axe:['Machado','Tecla 3 · quebra paredes marrons']};
+const ORDEM=['heal','dj','spear','fire','dash','ice','axe']; /* ordem em que as habilidades são obtidas nos altares */
+const ABIL={heal:['Magia de Cura','L, F ou clique do meio · H cura direto'],dj:['Pulo Duplo','Aperte pulo de novo no ar'],spear:['Lança','Tecla 2 · K ou clique direito arremessa'],fire:['Magia de Fogo','Rompe os selos de fogo'],dash:['Esquiva (Dash)','Shift avança na direção do mouse'],ice:['Magia de Gelo','Estilhaços que desaceleram'],axe:['Machado','Tecla 3 · quebra paredes marrons']};
 const AC={heal:'#7dff9a',dj:'#bfe8ff',spear:'#e8f0ff',fire:'#ff7a2a',dash:'#9bd6ff',ice:'#8ee8ff',axe:'#ffd24a'};
 const ZN=['Mapa nas Nuvens','Mapa nas Montanhas','Terra de Árvores e Castelos','Caverna de Gelo','Inferno'];
 const PAL=[['#c9dcf0','#ffffff'],['#5d6378','#e8f0ff'],['#5a4030','#4f9a3f'],['#2b5a6b','#9fe0f0'],['#5a1f2d','#ff6a3a']];
