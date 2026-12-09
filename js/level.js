@@ -4,20 +4,50 @@ function rr(x,y,w,h,a,b,c,d){g.beginPath();g.moveTo(x+a,y);g.lineTo(x+w-b,y);if(
 class Level{
  constructor(){
   const m=this.m=new Uint8Array(MW*MH),R=(x,y,w,h,v)=>{for(let j=Math.max(0,y);j<Math.min(MH,y+h);j++)for(let i=Math.max(0,x);i<Math.min(MW,x+w);i++)m[j*MW+i]=v};this.R=R;
-  this.top=[];this.chests=[];this.castles=[];this.spots=[];this.gt=[[],[],[],[],[]];this.halls=[];
-  const near=(l,c,d)=>[...ALT,...SHOPS].some(k=>k.l==l&&Math.abs(c-k.c)<d),cz=c=>CASTLES.some(x=>c>x-3&&c<x+CW+3),arena=(l,c)=>(l==0||l>=3)&&c>1195;
-  for(let l=0;l<5;l++){const F=FL[l],gt=this.gt[l];
-   for(let c=0;c<MW;c++){let h=0;
-    if(l==2&&!(c<42||near(2,c,6)||sh(2,c)||cz(c)||c>MW-8))h=Math.max(0,Math.round(3+3*Math.sin(c/7)+2*Math.sin(c/19)+1.5*Math.sin(c/53+2)));
-    gt[c]=F-h}
-   if(l==2){for(let c=1;c<MW;c++)gt[c]=Math.max(gt[c],gt[c-1]-1);for(let c=MW-2;c>=0;c--)gt[c]=Math.max(gt[c],gt[c+1]-1)}
-   for(let c=0;c<MW;c++)R(c,gt[c],1,F+4-gt[c],1);
+  this.top=[];this.chests=[];this.castles=[];this.spots=[];this.gt=[[],[],[],[],[]];this.halls=[];this.feat=[];
+  const near=(l,c,d)=>[...ALT,...SHOPS].some(k=>k.l==l&&Math.abs(c-k.c)<d),cz=c=>CASTLES.some(x=>c>x-3&&c<x+CW+3),arena=(l,c)=>(l==0||l>=3)&&c>1195,
+   fixo=(l,c)=>c<4||c>MW-9||sh(l,c)||near(l,c,6)||arena(l,c)||(l==2&&(c<42||cz(c))),
+   H=(a,b)=>(((a*2654435761)^(b*40503))>>>0)%1000/1000,
+   KINDS=[['vale','pico','mesa','pico'],['mont','mesa','mont','vale'],['mont','mesa','vale','mont'],['pico','mesa','vale'],['pico','mesa','pico','vale']];
+  for(let l=0;l<5;l++){const F=FL[l],gt=this.gt[l],h=new Array(MW).fill(0),pin=new Array(MW).fill(false),amp=[1,1.2,1.5,1.1,1.1][l],hmax=[3,6,7,5,5][l],tun=[],ext=[];
+   /* ondulação base: três ondas somadas, com vales de até 2 blocos */
+   for(let c=0;c<MW;c++)h[c]=cl(Math.round(amp*(1.5*Math.sin(c/11+l*1.7)+1.3*Math.sin(c/27+l*.9+1)+.9*Math.sin(c/61+l*2.3+2))),-2,hmax);
+   /* acidentes: montanhas (com túnel e câmara), mesas com degraus, vales e picos */
+   for(let c=60+Math.floor(H(l,1)*30);c<MW-80;){const kd=KINDS[l][Math.floor(H(c,l+11)*KINDS[l].length)];let w,hp=0,pw=0,mm=0,ns=0;
+    if(kd=='mont'){w=44+2*Math.floor(H(c,3)*6);hp=7+Math.floor(H(c,5)*6)}
+    else if(kd=='mesa'){pw=8+Math.floor(H(c,7)*5);mm=H(c,9)<.5?4:6;ns=mm/2-1;w=pw+6*ns}
+    else if(kd=='vale'){w=12+2*Math.floor(H(c,13)*4)}
+    else{w=14+2*Math.floor(H(c,15)*4);hp=l==0?2:3+Math.floor(H(c,17)*4)}
+    let livre=true;for(let q=c-3;q<c+w+3;q++)if(fixo(l,q)){livre=false;break}
+    if(!livre){c+=9;continue}
+    if(kd=='mont'||kd=='pico'){const half=w/2;for(let k=0;k<w;k++){h[c+k]=Math.max(0,Math.round(hp*(1-Math.abs(k+.5-half)/half)));pin[c+k]=true}
+     if(kd=='mont'&&hp>=8&&(l==1||l==2))tun.push({c0:c+3,c1:c+w-3,cx:c+(w>>1),hp})}
+    else if(kd=='mesa'){for(let k=0;k<w;k++){const d=Math.min(k,w-1-k),lv=d<3*ns?2*(Math.floor(d/3)+1):mm;h[c+k]=lv;pin[c+k]=true}ext.push({x:(c+(w>>1))*T,y:F*T-mm*T})}
+    else{for(let k=0;k<w;k++){const d=Math.min(k,w-1-k);h[c+k]=d>=4?-2:d>=2?-1:0;pin[c+k]=true}}
+    this.feat.push({l,kind:kd,c,w,hp:hp||mm});
+    c+=w+34+Math.floor(H(c,19)*46)}
+   for(let c=0;c<MW;c++)if(fixo(l,c)){h[c]=0;pin[c]=true}
+   /* suavização: no máximo 1 bloco de subida a cada 2 colunas, para dar para escalar pulando */
+   for(let it=0;it<10;it++){for(let c=2;c<MW;c++)if(!pin[c])h[c]=Math.min(h[c],h[c-2]+1);for(let c=MW-3;c>=0;c--)if(!pin[c])h[c]=Math.min(h[c],h[c+2]+1)}
+   /* nenhum degrau passa de 2 blocos entre colunas vizinhas: tudo que se desce, dá para subir de volta */
+   for(let it=0;it<12;it++){for(let c=1;c<MW-1;c++)if(!pin[c])h[c]=Math.max(h[c],h[c-1]-2,h[c+1]-2)}
+   for(let c=0;c<MW;c++){gt[c]=F-h[c];R(c,gt[c],1,F+4-gt[c],1)}
    for(const s of SHAFT[l]||[])R(s,F,16,4,0); /* poços para o nível de baixo */
    if(l>0)for(const x0 of SHAFT[l-1]){const st=l<3?5:3,n=l<3?7:11;for(let k=1;k<=n;k++)R(x0+(k%2?0:9),F-st*k,7,1,1);R(x0+9,F-st*n,7,1,1)} /* degraus até o nível de cima: 5 blocos (pulo duplo) até as montanhas e nuvens, 3 nos demais; o degrau do topo existe dos dois lados e serve de ponte sobre o poço */
-   const cc=[];for(let c=60+l*13;c<MW-20;c+=97){let q=c;while(sh(l,q)||near(l,q,6)||(l==2&&cz(q)))q+=5;if(q<MW-20&&!arena(l,q))cc.push(q)}
+   /* túneis e câmaras dentro das montanhas (corredor de 3 blocos de altura, piso no nível do chão) */
+   for(const t of tun){for(let c=t.c0;c<t.c1;c++)R(c,F-3,1,3,0);let s0=-1;
+    for(let c=t.c0;c<=t.c1;c++){const teto=c<t.c1&&h[c]>=4;if(teto&&s0<0)s0=c;if(!teto&&s0>=0){this.halls.push([s0,c,F-3,F]);for(let q=s0;q<c;q++)m[F*MW+q]=6;s0=-1}}
+    if(t.hp>=10){R(t.cx-2,F-6,5,6,0);this.halls.push([t.cx-2,t.cx+3,F-6,F]);for(let q=t.cx-2;q<t.cx+3;q++)m[F*MW+q]=6;ext.push({x:t.cx*T,y:F*T});this.feat.push({l,kind:'tunel',c:t.c0,w:t.c1-t.c0,hp:t.hp})}}
+   /* baús: posições regulares em trechos planos, mais os das mesas e câmaras */
+   const plano=q=>gt[q-1]==gt[q]&&gt[q]==gt[q+1]&&gt[q+1]==gt[q+2],cc=[];
+   for(let c=60+l*13;c<MW-20;c+=97){let ok=-1;for(let d=0;d<24&&ok<0;d++)for(const sg of[1,-1]){const q=c+sg*d;if(q>6&&q<MW-20&&!sh(l,q)&&!near(l,q,6)&&!(l==2&&cz(q))&&!arena(l,q)&&plano(q)){ok=q;break}}if(ok>=0)cc.push(ok)}
    for(const q of cc)this.chests.push({x:q*T,y:gt[q]*T,t:0});
-   if(l!=2)for(let c=63;c<MW-10;c+=11)if(!near(l,c,6)&&!sh(l,c)&&!arena(l,c)&&!cc.some(q=>Math.abs(q-c)<4))R(c,F-3,2,3,1);
-   if(l==2)for(const c of CASTLES){const t=gt[c];R(c,t-6,CW,2,4);R(c,t-10,2,4,4);R(c+CW-2,t-10,2,4,4);R(c+3,t-9,CW-6,3,4);R(c,t-11,1,1,4);R(c+CW-1,t-11,1,1,4);this.halls.push([c,c+CW,t-4,t])} /* castelo com salão de passagem: 4 blocos de altura livres e as duas pontas abertas */
+   for(const e of ext)this.chests.push({x:e.x,y:e.y,t:0,rico:1});
+   const ocup=cc.concat(ext.map(e=>Math.floor(e.x/T)));
+   if(l!=2)for(let c=63;c<MW-10;c+=11)if([-2,-1,0,1,2,3].every(q=>gt[c+q]==gt[c])&&!near(l,c,6)&&!sh(l,c)&&!arena(l,c)&&!ocup.some(q=>Math.abs(q-c)<4))R(c,gt[c]-3,2,3,1);
+   /* estalactites no teto das cavernas */
+   if(l>=3)for(let c=8;c<MW-8;c+=4)if(H(c,l+7)<.55&&!sh(l,c)&&!near(l,c,8))R(c,FL[l-1]+4,1,1+Math.floor(H(c,l+3)*3),1);
+   if(l==2)for(const c of CASTLES){const t=gt[c];R(c,t-3,CW,3,0);R(c,t-6,CW,2,4);R(c,t-10,2,4,4);R(c+CW-2,t-10,2,4,4);R(c+3,t-9,CW-6,3,4);R(c,t-11,1,1,4);R(c+CW-1,t-11,1,1,4);this.halls.push([c,c+CW,t-4,t]);for(let q=c;q<c+CW;q++)m[t*MW+q]=6} /* castelo com salão de passagem: 4 blocos de altura livres e as duas pontas abertas */
   }
   for(const o of[...ALT,...SHOPS])R(o.c-1,o.r-6,6,6,0); /* espaço livre em altares e lojas */
   R(8,FL[2]-11,15,11,0); /* área livre no ponto de entrada do jogador */
