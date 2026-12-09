@@ -5,6 +5,9 @@ const CLASSES={
  arc:{n:'Arqueiro',ic:'➶',d:'O ataque (J) dispara flechas rápidas. Segure o botão direito (K) para carregar o tiro pesado: mais dano, atravessa inimigos e causa impacto reforçado.'}};
 G.cls='esp';try{const s=localStorage.getItem('fm_cls');if(CLASSES[s])G.cls=s}catch(e){}
 function setClasse(c){if(!CLASSES[c])return;G.cls=c;try{localStorage.setItem('fm_cls',c)}catch(e){}if(G.pl)G.pl.cls=c}
+/* rótulos corretos dos botões do mouse (m1 = meio, m2 = direito) */
+const _kn=keyName;
+keyName=function(c){return c=='m1'?'Mouse meio':c=='m2'?'Mouse dir.':_kn(c)};
 /* ---------- ordem dos altares: cada altar só abre depois do anterior ---------- */
 function selado(k){const i=ORDEM.indexOf(k);return i>0&&!G.pl.ab[ORDEM[i-1]]}
 const _learn=learn;
@@ -95,12 +98,15 @@ newGame=function(){_ng3();const P=G.pl;P.cls=G.cls;P.shield=0;P.kchg=0;P.bcd=0;P
 if(G.pl){G.pl.cls=G.cls;G.pl.shield=0;G.pl.kchg=0;G.pl.bcd=0;G.pl.ab.none=1}
 const _sh=show;
 show=function(k){_sh(k);if(k=='title')menuClasse()};
+/* o título já foi desenhado antes deste arquivo carregar: redesenha com o menu de classe */
 function menuClasse(){let h=ov.innerHTML;const i=h.indexOf('<button id="b">Jogar</button>');if(i<0)return;
  h=h.replace('Ache o Pulo Duplo no Inferno para subir às montanhas e nuvens.','Siga os altares na ordem: Cura, Pulo Duplo, Lança, Fogo, Esquiva, Gelo e Machado.');
+ {const a=h.indexOf('<div class="k">'),z=h.indexOf('</div>',a);if(a>=0&&z>a)h=h.slice(0,a)+'<details class="kd"><summary>Ver controles</summary>'+h.slice(a,z+6)+'</details>'+h.slice(z+6)}
  const j=h.indexOf('<button id="b">Jogar</button>');
  const cards='<div class="cls"><h3>Escolha sua classe</h3><div class="cls-l">'+Object.keys(CLASSES).map((k,n)=>'<button class="cls-c'+(G.cls==k?' on':'')+'" data-c="'+k+'"><b>'+(n+1)+'. '+CLASSES[k].ic+' '+CLASSES[k].n+'</b><span>'+CLASSES[k].d+'</span></button>').join('')+'</div></div>';
  ov.innerHTML=h.slice(0,j)+cards+h.slice(j);
  const b=document.getElementById('b');b.onclick=start;const kc=document.getElementById('kc');if(kc)kc.onclick=()=>showKeys('title');b.focus();
  ov.querySelectorAll('button[data-c]').forEach(e=>e.onclick=()=>{setClasse(e.dataset.c);show('title')})}
 addEventListener('keydown',e=>{if(G.st=='title'&&(e.code=='Digit1'||e.code=='Digit2')){setClasse(e.code=='Digit1'?'esp':'arc');show('title')}},true);
-if(typeof document.createElement==='function'&&document.head){const st=document.createElement('style');st.textContent='.cls{margin:10px 0 4px;width:min(96%,660px)}.cls h3{margin:0 0 6px;font-size:16px;color:#ffb347;font-weight:normal}.cls-l{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.cls-c{flex:1 1 250px;max-width:320px;display:flex;flex-direction:column;gap:4px;text-align:left;font:inherit;font-size:13px;padding:10px 12px;margin:0;background:linear-gradient(#3a2a1a,#2a1d11);border:2px solid #6a4a22;border-radius:8px;color:#f0e6d0;cursor:pointer}.cls-c b{font-size:15px;color:#ffe9c4}.cls-c span{font-size:11px;opacity:.85;line-height:1.35}.cls-c:hover{border-color:#ffd36b}.cls-c.on{border-color:#ffd36b;background:linear-gradient(#5a4222,#3a2a16);box-shadow:0 0 12px rgba(255,211,107,.35)}';document.head.appendChild(st)}
+if(typeof document.createElement==='function'&&document.head){const st=document.createElement('style');st.textContent='.kd{margin:6px 0}.kd summary{cursor:pointer;color:#ffb347;font-size:14px}.cls{margin:10px 0 4px;width:min(96%,660px)}.cls h3{margin:0 0 6px;font-size:16px;color:#ffb347;font-weight:normal}.cls-l{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.cls-c{flex:1 1 250px;max-width:320px;display:flex;flex-direction:column;gap:4px;text-align:left;font:inherit;font-size:13px;padding:10px 12px;margin:0;background:linear-gradient(#3a2a1a,#2a1d11);border:2px solid #6a4a22;border-radius:8px;color:#f0e6d0;cursor:pointer}.cls-c b{font-size:15px;color:#ffe9c4}.cls-c span{font-size:11px;opacity:.85;line-height:1.35}.cls-c:hover{border-color:#ffd36b}.cls-c.on{border-color:#ffd36b;background:linear-gradient(#5a4222,#3a2a16);box-shadow:0 0 12px rgba(255,211,107,.35)}';document.head.appendChild(st)}
+if(G.st=='title')show('title');
