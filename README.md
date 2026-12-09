@@ -13,14 +13,14 @@ Abra o `index.html` no navegador. Não precisa de servidor nem de instalação.
 - Segurar o ataque e apertar K/botão direito: especial combinado (Corte Largo, Estocada Perfurante ou Impacto Giratório)
 - Mouse: mira todos os ataques
 - J ou clique esquerdo: ataque básico
-- K ou clique direito: arremessar lança ou machado
+- K ou clique direito: arremessar lança ou machado (com a espada ou o arco na mão: escudo ou tiro pesado, conforme a classe)
 - L, F ou clique do meio: magia; H: cura direto
 - 1, 2, 3 ou Q: trocar arma; R, E ou Tab: trocar magia
 - S ou seta para baixo: falar com lojas
 - T: voltar ao último ponto salvo; P ou Esc: pausar
 
 ## Mundo (5 níveis verticais)
-Nuvens (machado) · Montanhas (lança, dash) · Terra com árvores e castelos (cura) · Caverna (gelo) · Inferno (fogo e pulo duplo). Cada transição entre níveis tem várias entradas, em lugares diferentes. Subir da Terra às Montanhas e às Nuvens exige o pulo duplo.
+Nuvens (machado) · Montanhas (lança e esquiva) · Terra com árvores e castelos (cura) · Caverna (gelo) · Inferno (pulo duplo e fogo). Cada transição entre níveis tem várias entradas, em lugares diferentes. Subir da Terra às Montanhas e às Nuvens exige o pulo duplo.
 
 Inimigos: soldado, arqueiro, golem, morcego (mergulho), mago (tiro triplo e teletransporte), javali (investida) e diabrete (bombas em arco). Chefões: Dragão (nuvens), Verme (caverna), Guardião (inferno). Com as 3 almas, o portão no início se abre.
 
@@ -44,3 +44,17 @@ F2 abre e fecha um painel que edita o personagem em tempo real, sem pausar o jog
 
 ## Gráficos
 Partículas suaves e números de dano que crescem com o golpe; inimigos redesenhados (soldado, arqueiro, golem, Guardião, Dragão e Verme); grama, flores, cogumelos e cristais brilhantes, chamas e brasas, neve e tufos de nuvem em cada bioma; neblina, raios de sol, aves, esporos e brilho de lava ao fundo; castelos com bandeiras, estandarte e tochas; altares com feixe de luz e anel de runas; brilho nos baús e nas lojas; poeira ao correr e pousar, rastro no dash e no rolamento; efeito de tela ao tomar dano e com vida baixa; HUD com painéis de vidro, barras com brilho e almas como orbes. Para checar o desenho em todos os biomas e estados: `node tools/testar-graficos.js`.
+
+## Ordem dos altares
+Você começa só com o ataque básico. Cada altar só abre depois do anterior, na ordem exata: **Magia de Cura → Pulo Duplo → Lança → Magia de Fogo → Esquiva (Dash) → Magia de Gelo → Machado**. Altar fora de ordem aparece selado com um cadeado. Ao pegar um altar, a habilidade é liberada, aparece a mensagem na tela e o ponto de retorno é salvo. O Pulo Duplo continua sendo necessário para subir às Montanhas e às Nuvens, e o portão do início só abre com as 3 almas.
+
+## Classes
+Escolha no menu inicial (ou aperte 1 e 2). A escolha fica salva no navegador.
+- **Espada e Escudo:** J ataca rápido e mantém carga, especiais e combos da espada. Segurar K (botão direito) ergue o escudo: bloqueia 70% do dano de frente (80%, 90% e 95% com a melhoria do Ferreiro) e aparar nos primeiros instantes anula o golpe. Pelas costas o dano é total.
+- **Arqueiro:** J dispara flechas rápidas na direção do mouse. Segurar K carrega o tiro pesado (até 1,3 s): mais dano, atravessa vários inimigos, com impacto reforçado e infusão de Fogo ou Gelo.
+
+## Relevo
+Cada nível tem ondulações, vales, picos, mesas com degraus de 2 blocos e montanhas de até 12 blocos com túneis e câmaras com baú raro. Os trechos retos não passam de 50 colunas e nenhum degrau passa de 2 blocos, então tudo que se desce, dá para subir de volta. As escadas entre os 5 níveis, os castelos com salão de passagem e os pontos de entrada continuam validados por `node tools/verificar-mundo.js`.
+
+## Economia e lojas
+O mundo tem cerca de 15 mil de ouro (inimigos e baús; baús raros pagam 50% a mais) e tudo na loja custa cerca de 14 mil, então não dá para comprar tudo. Ferreiro: afiar lâminas, armadura e o item da classe. Mago: cristal de mana, poção de mana e pergaminho de recarga. Curandeiro: curar ferimentos, coração robusto e amuleto da fortuna. A loja abre com S ou seta para baixo, salva o ponto de retorno e mostra o saldo e o preço de cada melhoria. Para conferir: `node tools/testar-economia.js`.
