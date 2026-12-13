@@ -29,8 +29,8 @@ Player.prototype.escudoTick=function(){const I=Input,k=I.down('skill'),j=I.down(
  if(k&&!j&&(this.shield||(this.onG&&!this.atk&&this.cast<=0))){if(!this.shield){this.shield=1;this.shT=0;SHD.t=0;this.atk=SHD}this.shT++;for(const c of BIND.skill)I.p[c]=0}
  else if(this.shield){this.shield=0;if(this.atk===SHD)this.atk=null}};
 Player.prototype.arcoTick=function(){const I=Input,k=I.down('skill');if(this.bcd>0)this.bcd--;for(const c of BIND.skill)I.p[c]=0;
- if(k&&this.bcd<=0&&(this.kchg>0||(!this.atk&&this.cast<=0))){if(this.kchg==0){this.atk=SHD;SHD.t=0}this.kchg=Math.min(BOWF,this.kchg+1);
-  if(this.kchg==BOWF){G.ft.push(new Float(this.x+11,this.y-14,'Tiro carregado!','#ffe27a'));burst(this.x+11,this.y+20,16,['#ffe27a','#fff'],4,26,5,0)}}
+ if(k&&this.bcd<=0&&(this.kchg>0||(!this.atk&&this.cast<=0))){if(this.kchg==0){this.atk=SHD;SHD.t=0}const ant=this.kchg;this.kchg=Math.min(BOWF,this.kchg+1);
+  if(this.kchg==BOWF&&ant<BOWF){G.ft.push(new Float(this.x+11,this.y-14,'Tiro carregado!','#ffe27a'));burst(this.x+11,this.y+20,16,['#ffe27a','#fff'],4,26,5,0)}}
  else if(this.kchg>0&&!k){const q=this.kchg;this.kchg=0;if(this.atk===SHD)this.atk=null;if(q>=15)this.atirar(true,q);else{this.atirar(false);this.bcd=10}}};
 Player.prototype.atirar=function(pesado,q){const a=this.an,c=Math.cos(a),s=Math.sin(a),b=7*this.dm*(1+.1*(this.cb||0)),v=1+.04*(this.cb||0);this.face=c>=0?1:-1;
  if(!pesado){G.pr.push(new Proj({type:'parrow',x:this.x+11+c*16,y:this.y+18+s*16,vx:c*17*v,vy:s*17*v,ang:a,dmg:b,life:80,pr:0,hits:new Set()}));burst(this.x+11+c*18,this.y+18+s*18,4,'#e8d8b0',2,12,3,0);return}
