@@ -95,7 +95,7 @@ Player.prototype.hurt=function(d,dir){
 /* passivas: crítico do samurai, bônus do aprendiz, rastreio de abates e do golpe final */
 const _he=hurtEnemy;
 hurtEnemy=function(e,dmg,kx,kind){const P=G.pl;let d=dmg;if(P&&P.cls=='sam'&&Math.random()<.15){d*=2;G.ft.push(new Float(e.x+e.w/2,e.y-18,'Crítico!','#ffe27a'))}
- const was=e.dead;if(P)e.lastV=P.v0||'sword';_he(e,d,kx,kind);if(!was&&e.dead&&P&&P.q&&!e.boss&&!e.mini)P.q.k++};
+ const was=e.dead;if(P)e.lastV=P.wi==0?(P.v0||'sword'):'outra';_he(e,d,kx,kind);if(!was&&e.dead&&P&&P.q&&!e.boss&&!e.mini)P.q.k++};
 const _gg=Player.prototype.gain;
 Player.prototype.gain=function(xp,gd,x,y){if(this.cls=='sem'){xp=Math.round(xp*1.15);gd=Math.round(gd*1.15)}return _gg.call(this,xp,gd,x,y)};
 /* ---------- armas por classe: números dos combos e desenho ---------- */

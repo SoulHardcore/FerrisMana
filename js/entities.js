@@ -80,7 +80,7 @@ function hurtEnemy(e,dmg,kx,kind){if(e.dead||e.hid)return;let d=dmg;
  G.ft.push(new Float(e.x+e.w/2+rnd(-8,8),e.y,Math.round(d),kind=='fire'?'#ff9a3a':kind=='ice'?'#9fe8ff':'#fff'));
  burst(e.x+e.w/2,e.y+e.h/2,6,e.col,3,20);
  if(e.hp<=0){e.dead=1;G.pl.gain(e.xp,e.gold,e.x+e.w/2,e.y);burst(e.x+e.w/2,e.y+e.h/2,e.boss?80:24,[e.col,'#fff','#ffcc55'],e.boss?8:5,45,7);shake(e.boss||e.mini?14:5);
-  if(e.boss||e.mini){G.souls++;G.boss=null;G.msg={t:260,a:'Alma coletada ('+G.souls+'/3)',b:G.souls>=3?'Volte ao início: o portão se abrirá':'Derrote os outros chefões'}}}}
+  if(e.main){G.souls++;G.boss=null;G.msg={t:260,a:'Alma coletada ('+G.souls+'/4)',b:G.souls>=4?'Volte ao início: o portão se abrirá':'Derrote os outros chefes'}}}}
 class Enemy{
  constructor(type,c,r){const D=ETYPES[type];Object.assign(this,D,{type,x:c*T,y:r*T+T-D.h,maxhp:D.hp,xp:D.hp,gold:Math.round(D.hp/4),vx:0,vy:0,dir:-1,cd:60,flash:0,slow:0,kx:0,st:0,stt:0,dead:0,burn:0,act:0,on:0})}
  edge(){const t=G.lv.at(Math.floor((this.x+(this.dir>0?this.w+6:-6))/T),Math.floor((this.y+this.h+4)/T));return t==0}
@@ -167,3 +167,6 @@ class Enemy{
   if(this.slow>0){g.fillStyle='rgba(120,210,255,.35)';g.fillRect(x,y,w,h)}
   if(this.hp<this.maxhp&&!this.boss){g.fillStyle='#300';g.fillRect(x,y-10,w,4);g.fillStyle='#e33';g.fillRect(x,y-10,w*cl(this.hp/this.maxhp,0,1),4)}
   g.restore()}}
+/* chefes novos (ver chefes.js): definidos aqui porque o mundo é criado logo na carga */
+ETYPES.colosso={w:100,h:118,hp:2600,col:'#8a8a98',sp:1.8,boss:1,main:1,touch:18,armor:1};
+ETYPES.soberano={w:56,h:92,hp:4800,col:'#c8a0ff',sp:2.4,boss:1,final:1,touch:20};
