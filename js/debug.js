@@ -35,7 +35,7 @@ if(typeof document.createElement==='function')(function(){
  panel.appendChild(h('h3',{textContent:'Status'}));
  const g1=h('div',{className:'g'});for(const[k,n]of DBGST)g1.appendChild(num(k,n));panel.appendChild(g1);
  panel.appendChild(h('label',{},'Almas dos chefões',soul));
- if(typeof CLASSES!=='undefined'){const cs=sel(Object.keys(CLASSES).map(k=>[k,CLASSES[k].n]));cs.addEventListener('change',()=>{setClasse(cs.value);drop()});upd.push(()=>{if(document.activeElement!==cs)cs.value=G.pl.cls||'esp'});panel.appendChild(h('label',{},'Classe',cs))}
+ if(typeof CLASSES!=='undefined'){const cs=sel(Object.keys(CLASSES).map(k=>[k,CLASSES[k].n]));cs.addEventListener('change',()=>{setClasse(cs.value,true);drop()});upd.push(()=>{if(document.activeElement!==cs)cs.value=G.pl.cls||'esp'});panel.appendChild(h('label',{},'Classe',cs))}
  panel.appendChild(btn('Curar tudo',()=>DBG.heal()));panel.appendChild(btn('+1000 ouro',()=>DBG.stat('gold',G.pl.gold+1000)));panel.appendChild(btn('+1 nível',()=>DBG.stat('lv',G.pl.lv+1)));
  panel.appendChild(h('h3',{textContent:'Habilidades'}));
  const g2=h('div',{className:'g'});for(const[k,n]of DBGAB)g2.appendChild(chk(n,()=>G.pl.ab[k],on=>DBG.ab(k,on)));panel.appendChild(g2);

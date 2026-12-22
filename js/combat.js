@@ -39,8 +39,6 @@ Player.prototype.combatTick=function(){if(this.dead||G.st!='play'){this.chg=0;th
 Player.prototype.update=function(){const I=Input;this.ab.none=1;
  if(BIND.mnext.some(c=>I.p[c])){for(const c of BIND.mnext)I.p[c]=0;this.cycleMagic()}
  if(this.wi!==this.lwi){if(this.lwi!==undefined&&this.chg>0)tip('Carga cancelada');this.chg=0;this.lwi=this.wi}
- if(!this.dead&&I.hit('classe')&&this.onG&&!this.dash&&this.slam<=0&&this.roll<=0&&this.cast<=0){
-  if(this.xcd>0)tip('Especial em recarga: '+Math.ceil(this.xcd/60)+'s');else this.comboSpecial()}
  _cu.call(this);this.combatTick()};
 Player.prototype.castMagic=function(i){if(i==3){if(this.chg>=CH_FULL[this.wi])this.releaseSpecial();else tip('Sem Magia: use a habilidade de classe (I) ou a carga do ataque');return}return _cm.call(this,i)};
 Player.prototype.hurt=function(d,dir){const hp=this.hp;_ch.call(this,d,dir);if(this.hp<hp){if(this.chg>0)tip('Carga cancelada');this.chg=0;this.cmb=null}};

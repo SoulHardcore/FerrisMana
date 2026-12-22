@@ -1,9 +1,11 @@
 /* Classes iniciais (Espada e Escudo / Arqueiro), ordem dos altares e menu de seleção. */
 'use strict';
 const CLASSES={
+ sem:{n:'Sem Classe',ic:'✦',d:''},
+ sam:{n:'Samurai',ic:'⛩',d:''},
  esp:{n:'Espada e Escudo',ic:'⚔',d:'Ataque rápido com a espada. Segure o botão direito (K) para erguer o escudo: bloqueia golpes de frente e apara no momento certo. Mantém carga, especiais e combos da espada.'},
  arc:{n:'Arqueiro',ic:'➶',d:'O ataque (J) dispara flechas rápidas. Segure o botão direito (K) para carregar o tiro pesado: mais dano, atravessa inimigos e causa impacto reforçado.'}};
-G.cls='esp';try{const s=localStorage.getItem('fm_cls');if(CLASSES[s])G.cls=s}catch(e){}
+G.cls='sem';try{const s=localStorage.getItem('fm_cls');if(CLASSES[s])G.cls=s}catch(e){}
 function setClasse(c){if(!CLASSES[c])return;G.cls=c;try{localStorage.setItem('fm_cls',c)}catch(e){}if(G.pl)G.pl.cls=c}
 /* rótulos corretos dos botões do mouse (m1 = meio, m2 = direito) */
 const _kn=keyName;
@@ -21,7 +23,7 @@ const SHD={w:{axe:0,dur:1e9,hitAt:1e9,reach:0,rd:0,dmg:0,kb:0},t:0,dmg:0,kb:0,c:
 let ARCO=false,ARCOANG=0,ARCOPULL=0;
 const _xu=Player.prototype.update,_xa=Player.prototype.attack,_xh=Player.prototype.hurt,_xct=Player.prototype.combatTick,_xd=Player.prototype.draw,_dw=drawWeapon;
 Player.prototype.update=function(){const cls=this.cls||'esp',arma0=this.wi==0&&!this.dead&&!this.dash&&this.slam<=0&&this.roll<=0&&G.st=='play';
- if(arma0){if(cls=='arc')this.arcoTick();else this.escudoTick()}
+ if(arma0){if(cls=='arc')this.arcoTick();else if(cls=='esp')this.escudoTick()}
  else if(this.shield||this.kchg){this.shield=0;this.kchg=0;if(this.atk===SHD)this.atk=null}
  return _xu.call(this)};
 Player.prototype.escudoTick=function(){const I=Input,k=I.down('skill'),j=I.down('attack');
@@ -32,15 +34,13 @@ Player.prototype.arcoTick=function(){const I=Input,k=I.down('skill');if(this.bcd
  if(k&&this.bcd<=0&&(this.kchg>0||(!this.atk&&this.cast<=0))){if(this.kchg==0){this.atk=SHD;SHD.t=0}const ant=this.kchg;this.kchg=Math.min(BOWF,this.kchg+1);
   if(this.kchg==BOWF&&ant<BOWF){G.ft.push(new Float(this.x+11,this.y-14,'Tiro carregado!','#ffe27a'));burst(this.x+11,this.y+20,16,['#ffe27a','#fff'],4,26,5,0)}}
  else if(this.kchg>0&&!k){const q=this.kchg;this.kchg=0;if(this.atk===SHD)this.atk=null;if(q>=15)this.atirar(true,q);else{this.atirar(false);this.bcd=10}}};
-Player.prototype.atirar=function(pesado,q){const a=this.an,c=Math.cos(a),s=Math.sin(a),b=7*this.dm*(1+.1*(this.cb||0)),v=1+.04*(this.cb||0);this.face=c>=0?1:-1;
+Player.prototype.atirar=function(pesado,q){const a=this.an,c=Math.cos(a),s=Math.sin(a),b=7*this.dm*1.25*(1+.1*(this.cb||0)),v=1+.04*(this.cb||0);this.face=c>=0?1:-1;
  if(!pesado){G.pr.push(new Proj({type:'parrow',x:this.x+11+c*16,y:this.y+18+s*16,vx:c*17*v,vy:s*17*v,ang:a,dmg:b,life:80,pr:0,hits:new Set()}));burst(this.x+11+c*18,this.y+18+s*18,4,'#e8d8b0',2,12,3,0);return}
  const k=cl((q-15)/(BOWF-15),0,1),el=this.infuse(),sp=(20+6*k)*v;
  G.pr.push(new Proj({type:'parrow',pesado:1,elem:el,x:this.x+11+c*16,y:this.y+18+s*16,vx:c*sp,vy:s*sp,ang:a,dmg:b*(2+3.2*k),life:70,pr:1+Math.floor(2*k),hits:new Set()}));
  shake(3+4*k);G.hs=Math.max(G.hs,2);this.bcd=36;burst(this.x+11+c*20,this.y+18+s*20,14,[el=='fire'?'#ff9a3a':el=='ice'?'#8ee8ff':'#ffe27a','#fff'],5,24,5,0);
  G.ft.push(new Float(this.x+11,this.y-12,'Tiro Pesado'+(el=='fire'?' em chamas':el=='ice'?' gélido':''),el=='fire'?'#ff9a3a':el=='ice'?'#8ee8ff':'#ffe27a'))};
 /* o arqueiro troca o ataque da espada por flechas rápidas e não usa os especiais da espada */
-Player.prototype.attack=function(){if((this.cls||'esp')=='arc'&&this.wi==0){if(this.bcd>0)return;this.bcd=12;this.atirar(false);return}return _xa.call(this)};
-Player.prototype.combatTick=function(){if((this.cls||'esp')=='arc'&&this.wi==0){this.chg=0;this.hold=false;if(this.xcd>0)this.xcd--;return this.comboTick()}return _xct.call(this)};
 /* escudo: bloqueio frontal; aparar nos primeiros 10 quadros anula o golpe */
 Player.prototype.hurt=function(d,dir){
  if(this.shield&&d<900&&dir===-this.face&&!(this.inv>0||this.dash>0||this.dead)){const par=this.shT<=10;
@@ -86,7 +86,7 @@ hud=function(){_hud2();const P=G.pl;if(!P)return;const arc=(P.cls||'esp')=='arc'
  if(arc&&P.wi==0){g.fillStyle='#0e0b16';g.fillRect(8,78,154,30);pill(10,80,150,26,7,'rgba(10,8,18,.9)','#5a4a2a');ARCOPULL=0;ARCOANG=-.5;ARCO=true;g.save();g.translate(24,94);g.scale(.45,.45);drawBow();g.restore();ARCO=false;texto('Arco',46,98,'left',13,'#ffe9c4');
   g.fillStyle='#0e0b16';g.fillRect(8,108,154,32);const p=P.kchg/BOWF,cheio=P.kchg>=BOWF;pill(10,110,150,18,6,'rgba(10,8,18,.9)','#5a4a2a');barra(14,114,142,10,p,cheio?'#ffffff':'#ffe27a','#c89a1a');
   texto(cheio?'TIRO PRONTO':P.kchg>0?'Tiro pesado '+Math.round(p*100)+'%':'Segure K: tiro pesado',85,122,'center',9);barra(14,131,142,5,1-P.bcd/36,'#9be8ff','#4ab0e0')}
- const c=CLASSES[P.cls||'esp'];pill(10,142,150,18,6,'rgba(10,8,18,.75)','#5a4a2a');texto(c.ic+' '+c.n,85,155,'center',10,'#ffe9c4');
+ const c=CLASSES[P.cls||'sem'];pill(10,142,150,18,6,'rgba(10,8,18,.75)','#5a4a2a');texto(c.ic+' '+c.n,85,155,'center',10,'#ffe9c4');
  if(P.shield){texto(P.shT<=10?'APARAR!':'ESCUDO',200,98,'left',11,P.shT<=10?'#fff6c0':'#cfe0ff')}};
 /* ajuda de controles: botão direito conforme a classe */
 const _kh2=keysHtml;
@@ -107,6 +107,5 @@ function menuClasse(){let h=ov.innerHTML;const i=h.indexOf('<button id="b">Jogar
  ov.innerHTML=h.slice(0,j)+cards+h.slice(j);
  const b=document.getElementById('b');b.onclick=start;const kc=document.getElementById('kc');if(kc)kc.onclick=()=>showKeys('title');b.focus();
  ov.querySelectorAll('button[data-c]').forEach(e=>e.onclick=()=>{setClasse(e.dataset.c);show('title')})}
-addEventListener('keydown',e=>{if(G.st=='title'&&(e.code=='Digit1'||e.code=='Digit2')){setClasse(e.code=='Digit1'?'esp':'arc');show('title')}},true);
 if(typeof document.createElement==='function'&&document.head){const st=document.createElement('style');st.textContent='.kd{margin:6px 0}.kd summary{cursor:pointer;color:#ffb347;font-size:14px}.cls{margin:10px 0 4px;width:min(96%,660px)}.cls h3{margin:0 0 6px;font-size:16px;color:#ffb347;font-weight:normal}.cls-l{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.cls-c{flex:1 1 250px;max-width:320px;display:flex;flex-direction:column;gap:4px;text-align:left;font:inherit;font-size:13px;padding:10px 12px;margin:0;background:linear-gradient(#3a2a1a,#2a1d11);border:2px solid #6a4a22;border-radius:8px;color:#f0e6d0;cursor:pointer}.cls-c b{font-size:15px;color:#ffe9c4}.cls-c span{font-size:11px;opacity:.85;line-height:1.35}.cls-c:hover{border-color:#ffd36b}.cls-c.on{border-color:#ffd36b;background:linear-gradient(#5a4222,#3a2a16);box-shadow:0 0 12px rgba(255,211,107,.35)}';document.head.appendChild(st)}
 if(G.st=='title')show('title');
