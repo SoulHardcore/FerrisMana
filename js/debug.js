@@ -1,6 +1,6 @@
 /* Painel de debug (F2): edita o personagem em tempo real, sem pausar o jogo. */
 'use strict';
-const DBGAB=[['sword','Espada'],['spear','Lança'],['axe','Machado'],['dj','Pulo duplo'],['dash','Dash'],['heal','Magia: Cura'],['ice','Magia: Gelo'],['fire','Magia: Fogo']],
+const DBGAB=[['sword','Espada'],['spear','Lança'],['axe','Machado'],['dj','Pulo duplo'],['dash','Dash'],['charge','Carga do ataque'],['heal','Magia: Cura'],['ice','Magia: Gelo'],['fire','Magia: Fogo']],
  DBGST=[['hp','HP'],['mhp','HP máx.'],['mp','MP'],['mmx','MP máx.'],['lv','Nível'],['xp','XP'],['gold','Ouro'],['wl','Nv. arma'],['ml','Nv. mana'],['hl','Nv. vida'],['al','Nv. armadura'],['fl','Nv. fortuna'],['rl','Nv. recarga'],['sl','Nv. escudo'],['cb','Nv. corda']],
  DBGFL=[['god','Invencível'],['nomana','Mana infinita'],['nocd','Dash sem recarga']];
 const DBG={

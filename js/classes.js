@@ -85,7 +85,7 @@ const _hud2=hud;
 hud=function(){_hud2();const P=G.pl;if(!P)return;const arc=(P.cls||'esp')=='arc';
  if(arc&&P.wi==0){g.fillStyle='#0e0b16';g.fillRect(8,78,154,30);pill(10,80,150,26,7,'rgba(10,8,18,.9)','#5a4a2a');ARCOPULL=0;ARCOANG=-.5;ARCO=true;g.save();g.translate(24,94);g.scale(.45,.45);drawBow();g.restore();ARCO=false;texto('Arco',46,98,'left',13,'#ffe9c4');
   g.fillStyle='#0e0b16';g.fillRect(8,108,154,32);const p=P.kchg/BOWF,cheio=P.kchg>=BOWF;pill(10,110,150,18,6,'rgba(10,8,18,.9)','#5a4a2a');barra(14,114,142,10,p,cheio?'#ffffff':'#ffe27a','#c89a1a');
-  texto(cheio?'TIRO PRONTO':P.kchg>0?'Tiro pesado '+Math.round(p*100)+'%':'Segure o botão direito: tiro pesado',85,122,'center',9);barra(14,131,142,5,1-P.bcd/36,'#9be8ff','#4ab0e0')}
+  texto(cheio?'TIRO PRONTO':P.kchg>0?'Tiro pesado '+Math.round(p*100)+'%':'Segure K: tiro pesado',85,122,'center',9);barra(14,131,142,5,1-P.bcd/36,'#9be8ff','#4ab0e0')}
  const c=CLASSES[P.cls||'esp'];pill(10,142,150,18,6,'rgba(10,8,18,.75)','#5a4a2a');texto(c.ic+' '+c.n,85,155,'center',10,'#ffe9c4');
  if(P.shield){texto(P.shT<=10?'APARAR!':'ESCUDO',200,98,'left',11,P.shT<=10?'#fff6c0':'#cfe0ff')}};
 /* ajuda de controles: botão direito conforme a classe */

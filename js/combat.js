@@ -31,7 +31,7 @@ Player.prototype.comboTick=function(){const c=this.cmb;if(!c)return;c.t++;const 
   shake(12);G.hs=5;burst(px,fy,36,['#ffd36b','#fff','#8a6a4a'],7,40,6,.1);this.sw=14;this.kb=6;this.kbx=-f*3;if(c.el)elemBurst(px,fy-16,c.el,c.d*.8)}
  if(c.t>=(c.w==2?28:16))this.cmb=null};
 Player.prototype.combatTick=function(){if(this.dead||G.st!='play'){this.chg=0;this.cmb=null;this.hold=false;return}
- const held=Input.down('attack'),full=CH_FULL[this.wi];
+ const held=!!this.ab.charge&&Input.down('attack'),full=CH_FULL[this.wi];
  if(this.xcd>0)this.xcd--;if(this.nocd)this.xcd=0;if(this.sw>0)this.sw--;
  if(held){if(this.chg<full){this.chg++;if(this.chg==full){G.ft.push(new Float(this.x+11,this.y-14,'Carga pronta!','#ffffff'));burst(this.x+11,this.y+20,18,[WCOL[this.wi],'#fff'],4,30,5,0)}}}
  else{if(this.hold&&this.chg>=full)this.releaseSpecial();this.chg=0}
@@ -39,10 +39,10 @@ Player.prototype.combatTick=function(){if(this.dead||G.st!='play'){this.chg=0;th
 Player.prototype.update=function(){const I=Input;this.ab.none=1;
  if(BIND.mnext.some(c=>I.p[c])){for(const c of BIND.mnext)I.p[c]=0;this.cycleMagic()}
  if(this.wi!==this.lwi){if(this.lwi!==undefined&&this.chg>0)tip('Carga cancelada');this.chg=0;this.lwi=this.wi}
- if(!this.dead&&I.down('attack')&&BIND.skill.some(c=>I.p[c])&&this.onG&&!this.dash&&this.slam<=0&&this.roll<=0&&this.cast<=0){
-  for(const c of BIND.skill)I.p[c]=0;if(this.xcd>0)tip('Especial em recarga: '+Math.ceil(this.xcd/60)+'s');else this.comboSpecial()}
+ if(!this.dead&&I.hit('classe')&&this.onG&&!this.dash&&this.slam<=0&&this.roll<=0&&this.cast<=0){
+  if(this.xcd>0)tip('Especial em recarga: '+Math.ceil(this.xcd/60)+'s');else this.comboSpecial()}
  _cu.call(this);this.combatTick()};
-Player.prototype.castMagic=function(i){if(i==3){if(this.chg>=CH_FULL[this.wi])this.releaseSpecial();else tip('Sem Magia: segure o ataque até a carga completa');return}return _cm.call(this,i)};
+Player.prototype.castMagic=function(i){if(i==3){if(this.chg>=CH_FULL[this.wi])this.releaseSpecial();else tip('Sem Magia: use a habilidade de classe (I) ou a carga do ataque');return}return _cm.call(this,i)};
 Player.prototype.hurt=function(d,dir){const hp=this.hp;_ch.call(this,d,dir);if(this.hp<hp){if(this.chg>0)tip('Carga cancelada');this.chg=0;this.cmb=null}};
 Player.prototype.draw=function(){_cd.call(this);if(!this.dead)this.fxDraw()};
 Player.prototype.fxDraw=function(){const c=this.cmb,px=this.x+11,py=this.y+20,m=MAGICS[this.mi],ec=m.k=='fire'?'#ff7a2a':m.k=='ice'?'#8ee8ff':null;
@@ -64,19 +64,16 @@ hud=function(){_hud();const P=G.pl,m=MAGICS[P.mi],full=CH_FULL[P.wi];
  g.fillStyle='rgba(0,0,0,.55)';g.fillRect(224,14,34,34);g.fillStyle=P.ab[m.k]?m.col:'#444';g.beginPath();g.arc(241,31,10,0,6.28);g.fill();
  if(m.k=='none'){g.strokeStyle='#000';g.lineWidth=2;g.beginPath();g.moveTo(235,25);g.lineTo(247,37);g.moveTo(247,25);g.lineTo(235,37);g.stroke();g.lineWidth=1}
  else{g.fillStyle='#000';g.font='bold 12px Georgia';g.textAlign='center';g.fillText('FGC'[P.mi],241,35)}
- const p=Math.min(1,P.chg/full),pronto=P.chg>=full,col=(m.k=='fire'?'#ff7a2a':m.k=='ice'?'#8ee8ff':WCOL[P.wi]);
+ if(P.ab.charge){const p=Math.min(1,P.chg/full),pronto=P.chg>=full,col=(m.k=='fire'?'#ff7a2a':m.k=='ice'?'#8ee8ff':WCOL[P.wi]);
  g.fillStyle='rgba(0,0,0,.55)';g.fillRect(10,106,130,14);g.fillStyle='#1a1626';g.fillRect(13,109,124,8);
  g.fillStyle=pronto?'#ffffff':col;g.fillRect(13,109,124*p,8);if(pronto){g.globalAlpha=.4+.3*Math.sin(G.tm/4);g.fillStyle=col;g.fillRect(13,109,124,8);g.globalAlpha=1}
  g.font='9px Georgia';g.textAlign='left';g.fillStyle='#fff';g.fillText(pronto?'ESPECIAL PRONTO':P.chg>0?'Carga '+((full-P.chg)/60).toFixed(1)+'s':'Segure atacar: '+full/60+'s',16,116);
- g.fillStyle='rgba(0,0,0,.55)';g.fillRect(10,122,130,8);g.fillStyle='#1a1626';g.fillRect(12,124,126,4);g.fillStyle=P.xcd>0?'#3a7aa8':'#7bd8ff';g.fillRect(12,124,126*(1-P.xcd/XCD[P.wi]),4)};
+ g.fillStyle='rgba(0,0,0,.55)';g.fillRect(10,122,130,8);g.fillStyle='#1a1626';g.fillRect(12,124,126,4);g.fillStyle=P.xcd>0?'#3a7aa8':'#7bd8ff';g.fillRect(12,124,126*(1-P.xcd/XCD[P.wi]),4)}};
 /* ajuda de controles */
 const _kh=keysHtml;
 keysHtml=function(){const f=k=>BIND[k].map(keyName).join(' / ')||'—',s=_kh(),i=s.lastIndexOf('</div>');
  return s.slice(0,i)+'<b>Segurar '+f('attack')+'</b><span>Carregar o especial (espada 3s, lança 2s, machado 5s); soltar dispara</span><b>Segurar '+f('attack')+' + '+f('skill')+'</b><span>Especial combinado (recarga)</span><b>'+f('mnext')+'</b><span>Magia: Fogo, Gelo, Cura ou Sem Magia (Fogo e Gelo infundem o especial)</span>'+s.slice(i)};
 /* mouse: manter o botão pressionado (para carregar) */
-C.addEventListener('mousedown',e=>{Input.k['m'+e.button]=1});
-addEventListener('mouseup',e=>{Input.k['m'+e.button]=0});
-addEventListener('blur',()=>{for(const b of['m0','m1','m2'])Input.k[b]=0});
 /* quebra de guarda (atordoamento) e marcas visuais de queimadura */
 const _eu=Enemy.prototype.update,_ed=Enemy.prototype.draw;
 Enemy.prototype.update=function(){if(this.stun>0){this.stun--;if(this.burn>0){this.burn--;if(this.burn%30==0)hurtEnemy(this,3,0,'fire')}if(this.flash>0)this.flash--;if(this.stun%9==0)G.pa.push(new Particle(this.x+this.w/2+rnd(-8,8),this.y-8,0,-.6,24,'#ffe27a',4,0));return}return _eu.call(this)};
