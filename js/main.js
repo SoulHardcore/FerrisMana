@@ -4,12 +4,12 @@ function keyName(c){const m={ControlLeft:'Ctrl esq.',ControlRight:'Ctrl dir.',Sh
 function keysHtml(){const f=k=>BIND[k].map(keyName).join(' / ')||'—';
  return '<div class="k"><b>'+f('left')+' · '+f('right')+'</b><span>Mover</span><b>'+f('jump')+'</b><span>Pulo e pulo duplo</span><b>'+f('run')+'</b><span>Correr (segure)</span><b>'+f('down')+' 2x</b><span>Rolar; atacar rolando = Giro, atacar logo após = Corte Ascendente</span><b>'+f('dash')+'</b><span>Dash na direção do mouse (recarga no HUD)</span><b>Mouse</b><span>Mira todos os ataques</span><b>'+f('attack')+'</b><span>Ataque básico (espada: combo de 3)</span><b>'+f('skill')+'</b><span>Arremessar lança ou machado</span><b>'+f('magic')+'</b><span>Usar magia</span><b>'+f('heal')+'</b><span>Curar (atalho)</span><b>'+f('w1')+' '+f('w2')+' '+f('w3')+' / '+f('weapon')+'</b><span>Espada, lança, machado</span><b>'+f('mnext')+'</b><span>Trocar magia</span><b>'+f('down')+'</b><span>Falar com lojas</span><b>'+f('teleport')+'</b><span>Voltar ao último ponto salvo</span><b>P ou Esc</b><span>Pausar</span></div>'}
 let capT=null,back='title';
-function saveBind(){try{localStorage.setItem('fm_bind',JSON.stringify(BIND))}catch(e){}}
+function saveBind(){try{localStorage.setItem('fm_bind2',JSON.stringify(BIND))}catch(e){}}
 function setKey(a,code){for(const o in BIND)BIND[o]=BIND[o].filter(x=>x!=code);BIND[a]=[code,...BIND[a].filter(x=>/^m[0-9]$/.test(x))];saveBind()}
 function showKeys(from){back=from;G.st='keys';ov.style.display='flex';
  let h='<h2>Controles</h2><p>Clique em uma ação e aperte a nova tecla. Esc cancela.</p><div class="kb">';
  for(const k in BIND_NM)h+='<button data-k="'+k+'"'+(capT==k?' class="on"':'')+'><span>'+BIND_NM[k]+'</span><b>'+(capT==k?'aperte uma tecla...':(BIND[k].map(keyName).join(' / ')||'—'))+'</b></button>';
- h+='</div><p class="hint">Rolar: aperte ↓ duas vezes rápido (ou defina uma tecla em "Rolar"). Atenção: Ctrl+W fecha a aba do navegador, então prefira outra tecla para correr se usar W para pular.</p><button id="rs">Restaurar padrão</button><button id="bk">Voltar</button>';
+ h+='</div><p class="hint">Rolar: aperte ↓ duas vezes rápido (ou defina uma tecla em "Rolar"). Correr + rolar = escorregar. Mira e dash usam as teclas de direção, em 8 direções. Evite Ctrl como tecla: Ctrl+W fecha a aba do navegador.</p><button id="rs">Restaurar padrão</button><button id="bk">Voltar</button>';
  ov.innerHTML=h;
  ov.querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>{capT=b.dataset.k;showKeys(back)});
  document.getElementById('rs').onclick=()=>{BIND=JSON.parse(JSON.stringify(BIND_DEF));saveBind();capT=null;showKeys(back)};
@@ -48,7 +48,7 @@ function poi(){const P=G.pl,px=P.x+11,fy=P.y+40;G.near=null;
  for(const o of G.lv.chests)if(!o.t&&Math.abs(px-o.x-14)<26&&Math.abs(P.y+40-o.y)<30){o.t=1;P.gain(10,40+G.zone*30,o.x,o.y-20);burst(o.x+14,o.y-10,24,['#ffd24a','#fff'],4,40,5)}
  if(Math.abs(px-7*T)<90&&Math.abs(fy-FL[2]*T)<140&&G.lv.at(7,FL[2]-1)==5){if(G.souls>=3){G.lv.R(7,FL[2]-12,1,12,0);shake(10);G.msg={t:200,a:'O portão se abriu!',b:'Entre na forja'}}else{G.tip='Portão selado: faltam '+(3-G.souls)+' alma(s) de chefão';G.tipT=2}}
  if(G.souls>=3&&px<5*T&&!G.winT)G.winT=90;
- if(G.near&&Input.hit('down'))openShop(G.near)}
+ if(G.near&&Input.hit('interact'))openShop(G.near)}
 
 /* ---------- Atualização ---------- */
 function update(){G.tm++;if(G.hs>0){G.hs--;return}
@@ -100,7 +100,7 @@ function render(){g.setTransform(1,0,0,1,0,0);if(!G.lv){g.fillStyle='#000';g.fil
  lr.addColorStop(0,'rgba(0,0,12,0)');lr.addColorStop(1,'rgba(0,0,12,'+dk+')');g.fillStyle=lr;g.fillRect(0,0,VW,VH);
  const vg=g.createRadialGradient(VW/2,VH/2,VH*.45,VW/2,VH/2,VW*.7);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.45)');g.fillStyle=vg;g.fillRect(0,0,VW,VH);
  hud();
- if(G.st=='play'){const x=Input.mx,y=Input.my;g.strokeStyle='#ffd36b';g.lineWidth=2;g.beginPath();g.arc(x,y,9,0,6.28);g.moveTo(x-14,y);g.lineTo(x-5,y);g.moveTo(x+5,y);g.lineTo(x+14,y);g.moveTo(x,y-14);g.lineTo(x,y-5);g.moveTo(x,y+5);g.lineTo(x,y+14);g.stroke();g.lineWidth=1}}
+ }
 function hud(){const P=G.pl;
  g.fillStyle='rgba(0,0,0,.55)';g.fillRect(10,10,250,62);g.strokeStyle='#8a6a2a';g.strokeRect(10.5,10.5,249,61);
  g.fillStyle='#400';g.fillRect(16,16,200,14);g.fillStyle='#d83030';g.fillRect(16,16,200*P.hp/P.mhp,14);g.fillStyle='rgba(255,255,255,.28)';g.fillRect(16,16,200*P.hp/P.mhp,4);
@@ -116,10 +116,10 @@ function hud(){const P=G.pl;
   for(const a of ALT)if(!P.ab[a.k]){g.fillStyle='#ffe27a';g.fillRect(x0+a.c/MW*mw-1,y0+a.l*12+4,3,3)}
   for(const e of G.en)if((e.boss||e.mini)&&!e.dead){g.fillStyle='#c050ff';g.fillRect(x0+e.x/(MW*T)*mw-2,y0+e.y/(MH*T)*mh-2,4,4)}
   g.fillStyle='#fff';g.fillRect(x0+P.x/(MW*T)*mw-2,y0+P.y/(MH*T)*mh-2,4,4)}
- g.fillStyle='rgba(255,255,255,.6)';g.font='11px Georgia';g.textAlign='center';g.fillText('Mover · pular · ↓↓ rolar · Ctrl correr · Shift dash · mouse mira · ataque, magia e cura · P pausa (teclas em Controles)',VW/2,VH-8);
+ g.fillStyle='rgba(255,255,255,.6)';g.font='11px Georgia';g.textAlign='center';g.fillText('WASD/setas mover e mirar · Espaço pular · Shift correr · ↓↓ rolar · J ataque · K defesa · L dash · U magia · E interagir · P pausa',VW/2,VH-8);
  if(0){g.fillStyle='#9fe0f0';g.font='13px Georgia';g.fillText('Preso? Aperte T para voltar ao último ponto salvo',VW/2,VH-70)}
  if(G.tipT>0){G.tipT--;g.fillStyle='#ffd36b';g.font='14px Georgia';g.fillText(G.tip,VW/2,VH-30)}
- if(G.near&&G.st=='play'){g.fillStyle='#ffd36b';g.font='14px Georgia';g.fillText(BIND.down.map(keyName).join(' / ')+': falar com o '+NM[G.near.k],VW/2,VH-52)}
+ if(G.near&&G.st=='play'){g.fillStyle='#ffd36b';g.font='14px Georgia';g.fillText(BIND.interact.map(keyName).join(' / ')+': falar com o '+NM[G.near.k],VW/2,VH-52)}
  const b=G.boss;if(b&&!b.dead){g.fillStyle='rgba(0,0,0,.6)';g.fillRect(VW/2-200,14,400,18);g.fillStyle='#5a1fa0';g.fillRect(VW/2-198,16,396*cl(b.hp/b.maxhp,0,1),14);g.fillStyle='#fff';g.font='12px Georgia';g.fillText(b.type=='drake'?'Dragão das Alturas':b.type=='worm'?'Verme das Profundezas':'Guardião da Forja',VW/2,27)}
  if(G.msg.t>0){G.msg.t--;g.globalAlpha=Math.min(1,G.msg.t/30);g.fillStyle='rgba(0,0,0,.6)';g.fillRect(VW/2-230,150,460,70);g.fillStyle='#ffd36b';g.font='bold 24px Georgia';g.textAlign='center';g.fillText(G.msg.a,VW/2,182);g.fillStyle='#fff';g.font='14px Georgia';g.fillText(G.msg.b,VW/2,206);g.globalAlpha=1}
  if(G.banner>0&&G.st=='play'){g.globalAlpha=Math.min(1,G.banner/40);g.fillStyle='#ffe9c4';g.font='bold 30px Georgia';g.textAlign='center';g.strokeStyle='#000';g.lineWidth=4;g.strokeText(ZN[G.zone],VW/2,110);g.fillText(ZN[G.zone],VW/2,110);g.globalAlpha=1;g.lineWidth=1}}
@@ -131,8 +131,7 @@ addEventListener('keydown',e=>{
  if(e.code=='KeyP'||e.code=='Escape'){if(G.st=='play')show('pause');else if(G.st=='pause'||G.st=='shop')resume()}});
 addEventListener('keyup',e=>{Input.k[e.code]=0});
 addEventListener('blur',()=>{if(G.st=='play')show('pause')});
-const mm=e=>{const r=C.getBoundingClientRect();Input.mx=(e.clientX-r.left)*VW/r.width;Input.my=(e.clientY-r.top)*VH/r.height;Input.mouse=1};
-C.addEventListener('mousemove',mm);C.addEventListener('mousedown',e=>{mm(e);e.preventDefault();Input.p['m'+e.button]=1});C.addEventListener('contextmenu',e=>e.preventDefault());
+C.addEventListener('contextmenu',e=>e.preventDefault());
 let last=0,acc=0;
 function loop(ts){requestAnimationFrame(loop);const dt=Math.min(.1,(ts-last)/1000||0);last=ts;
  if(G.st=='play'){acc+=dt;while(acc>=1/60)update(),acc-=1/60}else Input.clear();
