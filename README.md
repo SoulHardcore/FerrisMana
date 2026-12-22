@@ -6,18 +6,13 @@ Jogo 2D de ação e plataforma estilo Metroidvania, feito com HTML5 Canvas, CSS 
 Abra o `index.html` no navegador. Não precisa de servidor nem de instalação.
 
 ## Controles
-- A/D ou setas: mover
-- Espaço, W ou seta para cima: pular (pulo duplo após o altar)
-- Shift: dash na direção do mouse (indicador de recarga no HUD)
-- Segurar o ataque: carrega o especial da arma (espada 3 s, lança 2 s, machado 5 s); soltar com a carga cheia dispara
-- Segurar o ataque e apertar K/botão direito: especial combinado (Corte Largo, Estocada Perfurante ou Impacto Giratório)
-- Mouse: mira todos os ataques
-- J ou clique esquerdo: ataque básico
-- K ou clique direito: arremessar lança ou machado (com a espada ou o arco na mão: escudo ou tiro pesado, conforme a classe)
-- L, F ou clique do meio: magia; H: cura direto
-- 1, 2, 3 ou Q: trocar arma; R, E ou Tab: trocar magia
-- S ou seta para baixo: falar com lojas
-- T: voltar ao último ponto salvo; P ou Esc: pausar
+Só teclado (o mouse não é usado). Todas as teclas podem ser trocadas em Controles.
+- WASD ou setas: mover e mirar (8 direções para ataques e dash) · Espaço: pular / pulo duplo · Shift: correr
+- ↓↓ (duas vezes rápido): rolar, com curta invulnerabilidade · correndo + rolar = escorregar (passa por vãos baixos e permite atacar)
+- J: ataque principal, combo de 3 golpes por arma; também correndo, escorregando e no dash. O comando é aceito um pouco antes do fim do golpe e o fim pode ser cancelado com rolar ou dash
+- K: arma secundária / defesa · L: dash (recarga no HUD) · I: habilidade de classe · U: magia · R/Tab: trocar magia · H: cura · E: interagir (lojas)
+- A carga do ataque (segurar J) começa travada: será liberada por um NPC (etapa 4). No F2 existe a habilidade "Carga do ataque".
+- Inimigos avisam antes de atacar com um "!" vermelho e um anel que se fecha.
 
 ## Mundo (5 níveis verticais)
 Nuvens (machado) · Montanhas (lança e esquiva) · Terra com árvores e castelos (cura) · Caverna (gelo) · Inferno (pulo duplo e fogo). Cada transição entre níveis tem várias entradas, em lugares diferentes. Subir da Terra às Montanhas e às Nuvens exige o pulo duplo.
