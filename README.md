@@ -44,9 +44,12 @@ Partículas suaves e números de dano que crescem com o golpe; inimigos redesenh
 Você começa só com o ataque básico. Cada altar só abre depois do anterior, na ordem exata: **Magia de Cura → Pulo Duplo → Lança → Magia de Fogo → Esquiva (Dash) → Magia de Gelo → Machado**. Altar fora de ordem aparece selado com um cadeado. Ao pegar um altar, a habilidade é liberada, aparece a mensagem na tela e o ponto de retorno é salvo. O Pulo Duplo continua sendo necessário para subir às Montanhas e às Nuvens, e o portão do início só abre com as 3 almas.
 
 ## Classes
-Escolha no menu inicial (ou aperte 1 e 2). A escolha fica salva no navegador.
-- **Espada e Escudo:** J ataca rápido e mantém carga, especiais e combos da espada. Segurar K (botão direito) ergue o escudo: bloqueia 70% do dano de frente (80%, 90% e 95% com a melhoria do Ferreiro) e aparar nos primeiros instantes anula o golpe. Pelas costas o dano é total.
-- **Arqueiro:** J dispara flechas rápidas na direção do mouse. Segurar K carrega o tiro pesado (até 1,3 s): mais dano, atravessa vários inimigos, com impacto reforçado e infusão de Fogo ou Gelo.
+Quatro classes. Só a **Sem Classe** começa liberada; as outras são desbloqueadas (e salvas no navegador) ao derrotar o chefão final com a arma da classe.
+- **Sem Classe:** todas as armas (espada, lança, machado, e katana/adaga compradas no Ferreiro; tecla 1 alterna). Habilidades: Troca e Golpe Combinado, Redemoinho de Armas, Ímpeto. Passiva Aprendiz (+15% ouro e XP).
+- **Samurai** (katana e kunai): Corte Perfurante, Contra-ataque, Kunai Teleporte. Passiva Lâmina Afiada (15% de crítico).
+- **Cavaleiro** (espada e escudo, K defende): Aparo Perfeito, Investida de Escudo, Golpe Sísmico. Passiva Armadura Pesada (-15% de dano).
+- **Arqueiro** (adaga em J, arco em K): Chuva de Flechas, Flecha Perfurante, Salto Atirando. Passiva Olho de Águia (+25% de dano das flechas).
+I usa a habilidade selecionada e O troca entre as três. O Mestre Aldric (perto do início, tecla E) ensina a Carga do Ataque depois de 8 abates.
 
 ## Relevo
 Cada nível tem ondulações, vales, picos, mesas com degraus de 2 blocos e montanhas de até 12 blocos com túneis e câmaras com baú raro. Os trechos retos não passam de 50 colunas e nenhum degrau passa de 2 blocos, então tudo que se desce, dá para subir de volta. As escadas entre os 5 níveis, os castelos com salão de passagem e os pontos de entrada continuam validados por `node tools/verificar-mundo.js`.

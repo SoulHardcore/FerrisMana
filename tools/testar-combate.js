@@ -5,12 +5,12 @@ const raiz=path.join(__dirname,'..');
 const ctx=new Proxy({},{get:()=>()=>ctx,set:()=>true});
 const mk=()=>({getContext:()=>ctx,addEventListener(){},style:{},getBoundingClientRect:()=>({left:0,top:0,width:960,height:576}),set innerHTML(v){this._h=v},get innerHTML(){return this._h||''},focus(){},querySelectorAll:()=>[]});
 global.document={getElementById:()=>mk()};global.addEventListener=()=>{};global.requestAnimationFrame=()=>{};global.setTimeout=()=>{};
-const src=['util','level','entities','fx','player','main','verify','combat','gfx','classes','loja','teclado','mundo','pixel'].map(f=>fs.readFileSync(path.join(raiz,'js',f+'.js'),'utf8').replace("'use strict';",'')).join('\n');
+const src=['util','level','entities','fx','player','main','verify','combat','gfx','classes','loja','teclado','habil','mundo','pixel'].map(f=>fs.readFileSync(path.join(raiz,'js',f+'.js'),'utf8').replace("'use strict';",'')).join('\n');
 vm.runInThisContext(src+`
 ;(function(){let falhas=0;const dizer=(ok,msg)=>{console.log((ok?'OK    ':'FALHA ')+msg);if(!ok)falhas++};
  start();const P=G.pl,I=Input;G.en=[];const _u0=update;update=function(){G.hs=0;_u0()};/* sem hit pause: os testes avançam quadro a quadro */
- const pronto=(wi)=>{P.wi=wi;P.ab.spear=1;P.ab.axe=1;P.ab.dash=1;P.ab.charge=1;P.ab.fire=1;P.ab.ice=1;P.hp=P.mhp=9999;P.mp=P.mmx=100;P.chg=0;P.cmb=null;P.xcd=0;P.dcd=0;P.dead=0;P.bcd=0;P.kchg=0;P.shield=0;P.atk=null;P.dash=0;P.roll=0;P.slam=0;P.inv=0;G.pr=[];G.hs=0;
-  P.x=300*T;P.y=FL[2]*T-41;P.vx=P.vy=0;for(let i=0;i<20;i++)update();P.mi=3;I.k.KeyJ=0;I.k.KeyK=0;P.hold=false;P.chg=0;P.lwi=wi};
+ const pronto=(wi)=>{P.wi=wi;P.ab.spear=1;P.ab.axe=1;P.ab.dash=1;P.ab.charge=1;P.noswap=1;P.nopas=1;G.en=[];P.hcd=[0,0,0];P.hab=0;for(const k in I.k)I.k[k]=0;for(const k in I.p)I.p[k]=0;P.ab.fire=1;P.ab.ice=1;P.hp=P.mhp=9999;P.mp=P.mmx=100;P.chg=0;P.cmb=null;P.xcd=0;P.dcd=0;P.dead=0;P.bcd=0;P.kchg=0;P.shield=0;P.atk=null;P.dash=0;P.roll=0;P.slam=0;P.inv=0;G.pr=[];G.hs=0;
+  P.x=14*T;P.y=FL[2]*T-41;P.vx=P.vy=0;for(let i=0;i<20;i++)update();P.mi=3;I.k.KeyJ=0;I.k.KeyK=0;P.hold=false;P.chg=0;P.lwi=wi};
  const segura=(n)=>{I.k.KeyJ=1;I.p.KeyJ=1;for(let i=0;i<n;i++){update();if(i==0)I.p.KeyJ=0}};
  const solta=()=>{I.k.KeyJ=0;update()};
  const ondas=()=>G.pr.filter(p=>['swave','spwave','axwave'].includes(p.type));
@@ -57,19 +57,17 @@ vm.runInThisContext(src+`
  I.k.KeyK=0;for(let i=0;i<6;i++)update();dizer(P.shield==0&&P.atk!==SHD,'soltar K abaixa o escudo');
  pronto(0);P.cls='esp';P.mi=3;I.k.KeyK=1;for(let i=0;i<5;i++)update();I.p.KeyJ=1;I.k.KeyJ=1;update();dizer(P.shield==0,'atacar (J) cancela o escudo');I.k.KeyJ=0;I.k.KeyK=0;update();
  // combo da espada continua funcionando na classe Espada e Escudo (segurar J e apertar K)
- pronto(0);P.cls='esp';P.mi=3;{const e=alvo(60);I.k.KeyJ=1;I.p.KeyJ=1;update();I.p.KeyJ=0;for(let i=0;i<4;i++)update();I.p.KeyI=1;update();const ini=!!P.cmb;for(let i=0;i<40;i++)update();dizer(ini&&e.hp<5000,'Espada e Escudo mantém o combo da espada (J + K)')}I.k.KeyJ=0;update();
+ pronto(0);P.cls='esp';P.mi=3;{const e=alvo(60);I.k.KeyJ=1;I.p.KeyJ=1;update();I.p.KeyJ=0;for(let i=0;i<4;i++)update();I.p.KeyI=1;update();dizer(P.apar>0,'Cavaleiro: I ativa o Aparo Perfeito')}I.k.KeyJ=0;update();
  // 7) Arqueiro
- pronto(0);P.cls='arc';P.mi=3;I.p.KeyJ=1;update();let fl=G.pr.filter(p=>p.type=='parrow');dizer(fl.length==1&&!fl[0].pesado,'Arqueiro: J dispara flecha rápida');
- I.p.KeyJ=1;update();dizer(G.pr.filter(p=>p.type=='parrow').length==1,'Arqueiro: flechas têm intervalo mínimo');
- for(let i=0;i<14;i++)update();{const n=G.pr.filter(p=>p.type=='parrow').length;I.p.KeyJ=1;update();dizer(G.pr.filter(p=>p.type=='parrow').length==n+1,'Arqueiro: passado o intervalo, dispara de novo')}
+ pronto(0);P.cls='arc';P.v0='dagger';P.mi=3;alvo(30);I.p.KeyJ=1;update();dizer(G.pr.filter(p=>p.type=='parrow').length==0&&!!P.atk&&P.atk.w.reach<46,'Arqueiro: J ataca com a adaga (curta e rápida), sem flechas');
+ I.p.KeyJ=0;for(let i=0;i<20;i++)update();dizer(P.atk===null||P.atk===undefined,'Arqueiro: golpe de adaga termina rápido');
  pronto(0);P.cls='arc';P.mi=3;I.k.KeyK=1;for(let i=0;i<8;i++)update();I.k.KeyK=0;update();dizer(G.pr.filter(p=>p.type=='parrow'&&!p.pesado).length==1&&P.kchg==0,'Arqueiro: toque curto em K dispara flecha normal');
  pronto(0);P.cls='arc';P.mi=3;I.k.KeyK=1;for(let i=0;i<80;i++)update();dizer(P.kchg==BOWF&&P.atk===SHD,'Arqueiro: segurar K carrega o tiro pesado ('+P.kchg+'/'+BOWF+')');I.k.KeyK=0;update();
- {const pes=G.pr.filter(p=>p.pesado)[0];pronto(0);P.cls='arc';P.mi=3;I.p.KeyJ=1;update();const nor=G.pr.filter(p=>p.type=='parrow')[0];dizer(pes&&nor&&pes.dmg>nor.dmg*4&&pes.pr>=3,'Arqueiro: tiro pesado completo causa '+(pes&&(pes.dmg/nor.dmg).toFixed(1))+'x o dano e atravessa '+(pes&&pes.pr)+' inimigos')}
+ {const pes=G.pr.filter(p=>p.pesado)[0];pronto(0);P.cls='arc';P.mi=3;I.k.KeyK=1;for(let i=0;i<8;i++)update();I.k.KeyK=0;update();const nor=G.pr.filter(p=>p.type=='parrow')[0];dizer(pes&&nor&&pes.dmg>nor.dmg*4&&pes.pr>=3,'Arqueiro: tiro pesado completo causa '+(pes&&(pes.dmg/nor.dmg).toFixed(1))+'x o dano e atravessa '+(pes&&pes.pr)+' inimigos')}
  pronto(0);P.cls='arc';P.mi=3;P.x=9*T;P.y=FL[2]*T-41;P.vx=P.vy=0;for(let i=0;i<20;i++)update();{const es=[0,1,2].map(i=>{const e=alvo(110+i*90);return e});G.en=es;I.k.KeyK=1;for(let i=0;i<80;i++)update();I.k.KeyK=0;update();for(let i=0;i<30;i++)update();dizer(es.every(e=>e.hp<5000),'Arqueiro: o tiro pesado atinge os 3 inimigos enfileirados')}
  pronto(0);P.cls='arc';P.mi=0;mp0=P.mp;I.k.KeyK=1;for(let i=0;i<80;i++)update();I.k.KeyK=0;update();dizer(mp0-P.mp>=19&&G.pr.filter(p=>p.pesado)[0]&&G.pr.filter(p=>p.pesado)[0].elem=='fire','Arqueiro: tiro pesado com Fogo gasta mana e infunde o elemento');
- pronto(0);P.cls='arc';P.mi=3;segura(190);dizer(ondas().length==0&&P.chg==0,'Arqueiro não carrega o especial da espada com J');solta();
  // 8) classe escolhida entra no jogo e ordem dos altares
- setClasse('arc');start();dizer(G.pl.cls=='arc'&&G.cls=='arc','classe escolhida vale na nova partida');setClasse('esp');start();dizer(G.pl.cls=='esp','classe Espada e Escudo restaurada');
+ setClasse('arc',true);start();dizer(G.pl.cls=='arc'&&G.cls=='arc','classe escolhida vale na nova partida');setClasse('esp',true);start();dizer(G.pl.cls=='esp','classe Espada e Escudo restaurada');
  {const Q=G.pl;dizer(Object.keys(Q.ab).filter(k=>Q.ab[k]).sort().join()=='none,sword','a run começa sem habilidades extras');
   Q.x=33*T;Q.y=FL[2]*T-41;G.msg={t:0,a:'',b:''};Q.sp={x:0,y:0};learn('heal');dizer(Q.ab.heal&&G.msg.t>0&&G.msg.a.indexOf('Nova habilidade')==0&&Q.sp.x==Q.x,'pegar um altar libera a habilidade, mostra a mensagem e salva o ponto de retorno');Q.ab.heal=0;
   const tenta=k=>{learn(k);return !!Q.ab[k]};let ok=true;for(let i=1;i<ORDEM.length;i++)if(tenta(ORDEM[i]))ok=false;dizer(ok,'altares fora de ordem permanecem selados');
