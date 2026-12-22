@@ -29,9 +29,12 @@ class Level{
    for(let c=0;c<MW;c++)if(fixo(l,c)){h[c]=0;pin[c]=true}
    /* suavização: no máximo 1 bloco de subida a cada 2 colunas, para dar para escalar pulando */
    for(let it=0;it<10;it++){for(let c=2;c<MW;c++)if(!pin[c])h[c]=Math.min(h[c],h[c-2]+1);for(let c=MW-3;c>=0;c--)if(!pin[c])h[c]=Math.min(h[c],h[c+2]+1)}
-   /* nenhum degrau passa de 2 blocos entre colunas vizinhas: tudo que se desce, dá para subir de volta */
-   for(let it=0;it<12;it++){for(let c=1;c<MW-1;c++)if(!pin[c])h[c]=Math.max(h[c],h[c-1]-2,h[c+1]-2)}
+   /* inclinação máxima de 1 bloco por coluna (cada degrau vira uma rampa de 45 graus); colunas fixas ficam planas */
+   for(let it=0;it<4;it++){for(let c=1;c<MW;c++)if(!fixo(l,c))h[c]=Math.min(h[c],h[c-1]+1);for(let c=MW-2;c>=0;c--)if(!fixo(l,c))h[c]=Math.min(h[c],h[c+1]+1);
+    for(let c=1;c<MW;c++)if(!fixo(l,c))h[c]=Math.max(h[c],h[c-1]-1);for(let c=MW-2;c>=0;c--)if(!fixo(l,c))h[c]=Math.max(h[c],h[c+1]-1)}
    for(let c=0;c<MW;c++){gt[c]=F-h[c];R(c,gt[c],1,F+4-gt[c],1)}
+   /* rampas: cada degrau de 1 bloco entre colunas vizinhas vira uma diagonal na coluna mais baixa */
+   for(let c=0;c<MW-1;c++){if(gt[c]-gt[c+1]==1)m[(gt[c]-1)*MW+c]=7;else if(gt[c+1]-gt[c]==1)m[(gt[c+1]-1)*MW+c+1]=8}
    for(const s of SHAFT[l]||[])R(s,F,16,4,0); /* poços para o nível de baixo */
    if(l>0)for(const x0 of SHAFT[l-1]){const st=l<3?5:3,n=l<3?7:11;for(let k=1;k<=n;k++)R(x0+(k%2?0:9),F-st*k,7,1,1);R(x0+9,F-st*n,7,1,1)} /* degraus até o nível de cima: 5 blocos (pulo duplo) até as montanhas e nuvens, 3 nos demais; o degrau do topo existe dos dois lados e serve de ponte sobre o poço */
    /* túneis e câmaras dentro das montanhas (corredor de 3 blocos de altura, piso no nível do chão) */
@@ -46,7 +49,7 @@ class Level{
    const ocup=cc.concat(ext.map(e=>Math.floor(e.x/T)));
    if(l!=2)for(let c=63;c<MW-10;c+=11)if([-2,-1,0,1,2,3].every(q=>gt[c+q]==gt[c])&&!near(l,c,6)&&!sh(l,c)&&!arena(l,c)&&!ocup.some(q=>Math.abs(q-c)<4))R(c,gt[c]-3,2,3,1);
    /* estalactites no teto das cavernas */
-   if(l>=3)for(let c=8;c<MW-8;c+=4)if(H(c,l+7)<.55&&!sh(l,c)&&!near(l,c,8))R(c,FL[l-1]+4,1,1+Math.floor(H(c,l+3)*3),1);
+   if(l>=3)for(let c=8;c<MW-8;c++)if(!sh(l,c)&&!near(l,c,8)&&!arena(l,c)){const k=Math.round(1.3+1.2*Math.sin(c/7+l)+.9*Math.sin(c/3.1+l*2)+(H(c,l+3)-.5));if(k>0)R(c,FL[l-1]+4,1,Math.min(3,k),1)} /* teto irregular das cavernas */
    if(l==2)for(const c of CASTLES){const t=gt[c];R(c,t-3,CW,3,0);R(c,t-6,CW,2,4);R(c,t-10,2,4,4);R(c+CW-2,t-10,2,4,4);R(c+3,t-9,CW-6,3,4);R(c,t-11,1,1,4);R(c+CW-1,t-11,1,1,4);this.halls.push([c,c+CW,t-4,t]);for(let q=c;q<c+CW;q++)m[t*MW+q]=6} /* castelo com salão de passagem: 4 blocos de altura livres e as duas pontas abertas */
   }
   for(const o of[...ALT,...SHOPS])R(o.c-1,o.r-6,6,6,0); /* espaço livre em altares e lojas */
@@ -56,12 +59,17 @@ class Level{
   R(7,FL[2]-12,1,12,5); /* portão das 3 almas, no início */
  }
  at(c,r){return c<0||c>=MW?1:r<0?0:r>=MH?1:this.m[r*MW+c]}
- solid(c,r){return this.at(c,r)>0}
+ solid(c,r){const t=this.at(c,r);return t>0&&t<7}
  breakRect(b,kind){const want=kind=='axe'?2:3;let done=0;
   for(let r=Math.floor(b.y/T);r<=Math.floor((b.y+b.h)/T)&&!done;r++)for(let c=Math.floor(b.x/T);c<=Math.floor((b.x+b.w)/T)&&!done;c++)if(this.at(c,r)==want){
    done=1;const s=[[c,r]];
    while(s.length){const[a,d]=s.pop();if(this.at(a,d)!=want)continue;this.m[d*MW+a]=0;if((a+d)%3==0)burst(a*T+16,d*T+16,3,want==2?['#8a6a4a','#5a4030']:['#ff7a2a','#ffcc55'],3,35,6,.25);s.push([a+1,d],[a-1,d],[a,d+1],[a,d-1])}
    shake(8);G.hs=4;G.ft.push(new Float(c*T+16,r*T,want==2?'Caminho aberto!':'Selo rompido!','#ffd36b',90))}}
+ drawRamp(t,x,y,r){const z=zoneY(y),p=PAL[z],a=t==7?[x,y+T,x+T,y+T,x+T,y]:[x,y+T,x+T,y+T,x,y];
+  g.fillStyle=p[0];g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(a[2],a[3]);g.lineTo(a[4],a[5]);g.closePath();g.fill();
+  g.fillStyle='rgba(255,255,255,.07)';g.fillRect(x+10,y+22,4,3);g.fillStyle='rgba(0,0,0,.14)';g.fillRect(x+(t==7?20:6),y+24,3,3);
+  g.strokeStyle=p[1];g.lineWidth=6;g.beginPath();if(t==7){g.moveTo(x,y+T-1);g.lineTo(x+T,y+1)}else{g.moveTo(x,y+1);g.lineTo(x+T,y+T-1)}g.stroke();g.lineWidth=1;
+  if(z==2){g.strokeStyle='#74d45e';g.lineWidth=2;for(let i=0;i<4;i++){const q=(i+.5)/4,bx=x+q*T,by=t==7?y+T-q*T:y+q*T;g.beginPath();g.moveTo(bx,by);g.lineTo(bx+(t==7?-1:1),by-5);g.stroke()}g.lineWidth=1}}
  draw(cx,cy){
   const c0=Math.floor(cx/T),c1=c0+31,r0=Math.max(0,Math.floor(cy/T)-3),r1=Math.min(MH,r0+25);
   for(let r=r0;r<r1;r++)for(let c=c0;c<=c1&&c<MW;c++){const t=this.m[r*MW+c],x=c*T,y=r*T;
@@ -71,6 +79,7 @@ class Level{
    if(t==5){g.fillStyle='#1a1226';g.fillRect(x,y,T,T);g.strokeStyle='#6a5a9a';g.strokeRect(x+1.5,y+1.5,T-3,T-3);if(r%4==0){g.fillStyle=((r>>2)%3)<G.souls?'#9be8ff':'#2a2a3a';g.beginPath();g.arc(x+16,y+16,8,0,6.28);g.fill()}continue}
    if(t==2){g.fillStyle='#6b4a30';g.fillRect(x,y,T,T);g.strokeStyle='#2b1a0e';g.lineWidth=2;g.beginPath();g.moveTo(x+4,y+2);g.lineTo(x+16,y+14);g.lineTo(x+10,y+30);g.moveTo(x+16,y+14);g.lineTo(x+30,y+20);g.stroke();g.lineWidth=1;continue}
    if(t==3){g.fillStyle='#2a1420';g.fillRect(x,y,T,T);g.strokeStyle='rgba(255,120,40,'+(.6+.3*Math.sin(G.tm/15+r))+')';g.lineWidth=2;g.beginPath();g.moveTo(x+6,y);g.lineTo(x+14,y+16);g.lineTo(x+8,y+T);g.moveTo(x+14,y+16);g.lineTo(x+T,y+10);g.stroke();g.lineWidth=1;continue}
+   if(t>=7){this.drawRamp(t,x,y,r);continue}
    const z=zoneY(y),p=PAL[z],h=(c*7+r*13)%5,hh=(c*131+r*71)%97,deep=z>2,U=this.at(c,r-1)==0,D=this.at(c,r+1)==0,L=this.at(c-1,r)==0,Rr=this.at(c+1,r)==0,k=13,a=U&&L?k:0,b=U&&Rr?k:0,e=D&&Rr?k:0,d=D&&L?k:0,rd=a||b||e||d;
    rr(x-.5,y-.5,T+1,T+1,a,b,e,d);g.fillStyle=p[0];g.fill();
    if(rd){g.save();g.clip()}

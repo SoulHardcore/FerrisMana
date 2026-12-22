@@ -3,7 +3,7 @@
    com pulo duplo sobe 6 blocos e alcança 5 colunas. O corpo ocupa 2 blocos de altura. */
 'use strict';
 function bfsWorld(L,sc,sr,dj){
- const H=dj?6:3,W=dj?5:4,fr=(c,r)=>L.at(c,r)==0,so=(c,r)=>L.at(c,r)>0,
+ const H=dj?6:3,W=dj?5:4,fr=(c,r)=>!L.solid(c,r),so=(c,r)=>L.solid(c,r),
   ok=(c,r)=>c>0&&c<MW-1&&r>2&&r<MH-1&&fr(c,r)&&fr(c,r-1)&&so(c,r+1),
   seen=new Uint8Array(MW*MH),q=[];
  const add=(c,r)=>{if(!ok(c,r))return;const k=r*MW+c;if(!seen[k]){seen[k]=1;q.push(c,r)}};

@@ -11,14 +11,17 @@ class Float{constructor(x,y,t,c,l=50){Object.assign(this,{x,y,t,c,l})}
  draw(){g.globalAlpha=Math.min(1,this.l/20);g.fillStyle=this.c;g.strokeStyle='#000';g.lineWidth=3;g.font='bold 16px Georgia';g.textAlign='center';g.strokeText(this.t,this.x,this.y);g.fillText(this.t,this.x,this.y);g.globalAlpha=1;g.lineWidth=1}}
 
 /* Física: colisão AABB por eixos, com subida automática de degraus de 1 bloco */
-function moveBody(b){const L=G.lv,d=b.vx;b.x+=b.vx;b.wall=0;
+function moveBody(b){const L=G.lv,d=b.vx,og=b.onG;b.x+=b.vx;b.wall=0;
  if(b.onG&&d){const fc=Math.floor((d>0?b.x+b.w:b.x)/T),fr=Math.floor((b.y+b.h-1)/T);
   if(L.solid(fc,fr)&&!L.solid(fc,fr-1)&&!L.solid(fc,fr-2)&&!L.solid(fc,fr-3))b.y=fr*T-b.h}
  let c0=Math.floor(b.x/T),c1=Math.floor((b.x+b.w-.01)/T),r0=Math.floor(b.y/T),r1=Math.floor((b.y+b.h-.01)/T);
  for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++)if(L.solid(c,r)){if(d>0)b.x=c*T-b.w;else if(d<0)b.x=(c+1)*T;b.wall=1}
  b.y+=b.vy;b.onG=0;
  c0=Math.floor(b.x/T);c1=Math.floor((b.x+b.w-.01)/T);r0=Math.floor(b.y/T);r1=Math.floor((b.y+b.h-.01)/T);
- for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++)if(L.solid(c,r)){if(b.vy>0){b.y=r*T-b.h;b.onG=1}else if(b.vy<0)b.y=(r+1)*T;b.vy=0}}
+ for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++)if(L.solid(c,r)){if(b.vy>0){b.y=r*T-b.h;b.onG=1}else if(b.vy<0)b.y=(r+1)*T;b.vy=0}
+ /* rampas (tiles 7 e 8): o chão segue a diagonal; ao descer, o corpo gruda na rampa */
+ if(b.vy>=0){const bx=b.x+b.w/2,cc=Math.floor(bx/T),lx=bx-cc*T;
+  for(let k=0;k<2;k++){const r=Math.floor((b.y+b.h-1)/T)+k,t=L.at(cc,r);if(t==7||t==8){const sy=r*T+T-(t==7?lx:T-lx);if(b.y+b.h>=sy-(og?10:0)){b.y=sy-b.h;b.vy=0;b.onG=1;break}}}}}
 
 class Weapon{constructor(n,o){this.n=n;Object.assign(this,o)}}
 class Magic{constructor(n,cost,col,k){Object.assign(this,{n,cost,col,k})}}
