@@ -5,7 +5,7 @@ class Level{
  constructor(){
   const m=this.m=new Uint8Array(MW*MH),R=(x,y,w,h,v)=>{for(let j=Math.max(0,y);j<Math.min(MH,y+h);j++)for(let i=Math.max(0,x);i<Math.min(MW,x+w);i++)m[j*MW+i]=v};this.R=R;
   this.top=[];this.chests=[];this.castles=[];this.spots=[];this.gt=[[],[],[],[],[]];this.halls=[];this.feat=[];
-  const near=(l,c,d)=>[...ALT,...SHOPS].some(k=>k.l==l&&Math.abs(c-k.c)<d),cz=c=>CASTLES.some(x=>c>x-3&&c<x+CW+3),arena=(l,c)=>(l==0||l>=3)&&c>1195,
+  const near=(l,c,d)=>[...ALT,...SHOPS].some(k=>k.l==l&&Math.abs(c-k.c)<d),cz=c=>CASTLES.some(x=>c>x-3&&c<x+CW+3),arena=(l,c)=>(l!=2)&&c>1195||(l==2&&c>=1322),
    fixo=(l,c)=>c<4||c>MW-9||sh(l,c)||near(l,c,6)||arena(l,c)||(l==2&&(c<42||cz(c))),
    H=(a,b)=>(((a*2654435761)^(b*40503))>>>0)%1000/1000,
    KINDS=[['vale','pico','mesa','pico'],['mont','mesa','mont','vale'],['mont','mesa','vale','mont'],['pico','mesa','vale'],['pico','mesa','pico','vale']];
@@ -56,6 +56,7 @@ class Level{
   R(8,FL[2]-11,15,11,0); /* área livre no ponto de entrada do jogador */
   for(const q of this.chests)R(Math.floor(q.x/T)-1,q.y/T-3,4,3,0);
   R(0,0,MW,1,1);R(0,0,1,MH,1);R(MW-1,0,1,MH,1);
+  {const F=FL[2];R(1322,F-32,2,32,1);R(1322,F-33,78,1,1);R(1324,F-32,74,1,0);}
   R(7,FL[2]-12,1,12,5); /* portão das 3 almas, no início */
  }
  at(c,r){return c<0||c>=MW?1:r<0?0:r>=MH?1:this.m[r*MW+c]}
@@ -76,7 +77,7 @@ class Level{
    if(!t){for(const h of this.halls)if(c>=h[0]&&c<h[1]&&r>=h[2]&&r<h[3]){g.fillStyle='#161222';g.fillRect(x,y,T,T);if(r==h[2]&&c%4==1){g.fillStyle='#ffb347';g.fillRect(x+14,y+2,4,7);g.fillStyle='rgba(255,180,70,.15)';g.fillRect(x-8,y,48,26)}break}
     if(zoneY(y)>2){g.fillStyle='#0c0a14';g.fillRect(x,y,T,T);if((c*5+r*3)%7==0){g.fillStyle='rgba(255,255,255,.04)';g.fillRect(x+4,y+4,10,10)}}if(this.at(c,r+1)>0){g.fillStyle=PAL[zoneY(y)][0];if(this.at(c-1,r)>0){g.beginPath();g.moveTo(x,y+T);g.lineTo(x+11,y+T);g.arc(x+11,y+T-11,11,Math.PI/2,Math.PI);g.fill()}if(this.at(c+1,r)>0){g.beginPath();g.moveTo(x+T,y+T);g.lineTo(x+T-11,y+T);g.arc(x+T-11,y+T-11,11,Math.PI/2,0,true);g.fill()}}continue}
    if(t==4){const U4=this.at(c,r-1)!=4,L4=this.at(c-1,r)!=4,R4=this.at(c+1,r)!=4;rr(x-.5,y-.5,T+1,T+1,U4&&L4?9:0,U4&&R4?9:0,0,0);g.fillStyle='#4a4668';g.fill();g.fillStyle='#5a5678';g.fillRect(x+5,y+5,10,10);g.fillRect(x+17,y+17,11,11);g.fillStyle='rgba(0,0,0,.3)';g.fillRect(x,y+T-2,T,2);if((c*3+r)%5==0){g.fillStyle='#ffd36b';g.fillRect(x+12,y+9,8,12)}continue}
-   if(t==5){g.fillStyle='#1a1226';g.fillRect(x,y,T,T);g.strokeStyle='#6a5a9a';g.strokeRect(x+1.5,y+1.5,T-3,T-3);if(r%4==0){g.fillStyle=((r>>2)%3)<G.souls?'#9be8ff':'#2a2a3a';g.beginPath();g.arc(x+16,y+16,8,0,6.28);g.fill()}continue}
+   if(t==5){g.fillStyle='#1a1226';g.fillRect(x,y,T,T);g.strokeStyle='#6a5a9a';g.strokeRect(x+1.5,y+1.5,T-3,T-3);if(r%3==0){g.fillStyle=((r/3|0)%4)<G.souls?'#9be8ff':'#2a2a3a';g.beginPath();g.arc(x+16,y+16,8,0,6.28);g.fill()}continue}
    if(t==2){g.fillStyle='#6b4a30';g.fillRect(x,y,T,T);g.strokeStyle='#2b1a0e';g.lineWidth=2;g.beginPath();g.moveTo(x+4,y+2);g.lineTo(x+16,y+14);g.lineTo(x+10,y+30);g.moveTo(x+16,y+14);g.lineTo(x+30,y+20);g.stroke();g.lineWidth=1;continue}
    if(t==3){g.fillStyle='#2a1420';g.fillRect(x,y,T,T);g.strokeStyle='rgba(255,120,40,'+(.6+.3*Math.sin(G.tm/15+r))+')';g.lineWidth=2;g.beginPath();g.moveTo(x+6,y);g.lineTo(x+14,y+16);g.lineTo(x+8,y+T);g.moveTo(x+14,y+16);g.lineTo(x+T,y+10);g.stroke();g.lineWidth=1;continue}
    if(t>=7){this.drawRamp(t,x,y,r);continue}

@@ -24,14 +24,14 @@ const ITEMS={F:[['Afiar lâminas (+15% de dano)',p=>40+p.wl*45,p=>p.wl++,p=>p.wl
 function newGame(){G.lv=new Level();G.pl=new Player();G.pr=[];G.pa=[];G.ft=[];G.boss=null;G.winT=0;G.souls=0;G.zone=2;G.banner=120;G.cam.x=0;G.cam.y=SURF*T-VH+100;
  const en=[],L=G.lv,TY=[['bat','mage','archer','bat'],['boar','archer','boar','mage','sword'],['sword','archer','sword','boar','golem'],['bat','golem','mage','bat','sword'],['imp','golem','imp','bat','mage']];
  for(let l=0;l<5;l++)for(let c0=24+l*2;c0<MW-8;c0+=12){const c=c0+((c0*7+l*3)%6);
-  if(sh(l,c)||[...ALT,...SHOPS].some(k=>k.l==l&&Math.abs(c-k.c)<5)||(l==2&&(c<30||CASTLES.some(x=>c>x-3&&c<x+9)))||((l==0||l>=3)&&c>1195)||(l!=2&&c>=63&&(c-63)%11<3))continue;
+  if(sh(l,c)||[...ALT,...SHOPS].some(k=>k.l==l&&Math.abs(c-k.c)<5)||(l==2&&(c<30||CASTLES.some(x=>c>x-3&&c<x+9)))||((l!=2)&&c>1195)||(l==2&&c>=1316)||(l!=2&&c>=63&&(c-63)%11<3))continue;
   const q=TY[l];en.push(new Enemy(q[(c*7+(c>>2))%q.length],c,L.gt[l][c]-1))}
- en.push(new Enemy('drake',1250,FL[0]-12),new Enemy('worm',1260,FL[3]-1),new Enemy('boss',1300,FL[4]-1));
+ en.push(new Enemy('drake',1250,FL[0]-12),new Enemy('colosso',1245,FL[1]-1),new Enemy('worm',1260,FL[3]-1),new Enemy('boss',1300,FL[4]-1));
  en.forEach(e=>{const f=(e.boss?1.2:SC[zoneY(e.y)])*(e.boss||e.mini?1:1+e.x/(MW*T)*.9);e.hp=e.maxhp=Math.round(e.hp*f);e.xp=Math.round(e.xp*f);e.gold=Math.round(e.gold*f)});G.en=en}
 function show(k){G.st=k;ov.style.display='flex';let h;
- if(k=='title')h='<h1>FerrisMana</h1><p>Ache o Pulo Duplo no Inferno para subir às montanhas e nuvens. Derrote os 3 chefões e leve as almas ao portão do início.</p>'+keysHtml()+'<p>Você começa só com a espada. Ache os altares, junte ouro e compre melhorias nas lojas.</p><button id="b">Jogar</button><button id="kc">Controles</button>';
+ if(k=='title')h='<h1>FerrisMana</h1><p>Ache o Pulo Duplo no Inferno para subir às montanhas e nuvens. Derrote os 4 chefes principais e leve as 4 almas ao portão do início para enfrentar o chefe final.</p>'+keysHtml()+'<p>Você começa só com a espada. Ache os altares, junte ouro e compre melhorias nas lojas.</p><button id="b">Jogar</button><button id="kc">Controles</button>';
  else if(k=='pause')h='<h2>Pausado</h2>'+keysHtml()+'<button id="b">Continuar</button><button id="kc">Controles</button>';
- else h='<h1>Vitória!</h1><p>As três almas abriram o portão e a forja volta a arder.</p><button id="b">Jogar de novo</button>';
+ else h='<h1>Vitória!</h1><p>O Soberano das Almas caiu.'+(G.fim?' '+G.fim:'')+'</p><button id="b">Jogar de novo</button>';
  ov.innerHTML=h;const b=document.getElementById('b');b.onclick=k=='pause'?resume:start;const kc=document.getElementById('kc');if(kc)kc.onclick=()=>showKeys(k);b.focus()}
 function start(){newGame();ov.style.display='none';G.st='play';Input.clear()}
 function resume(){ov.style.display='none';G.st='play'}
@@ -46,8 +46,8 @@ function poi(){const P=G.pl,px=P.x+11,fy=P.y+40;G.near=null;
  for(const s of SHOPS)if(Math.abs(fy-s.r*T)<70&&Math.abs(px-(s.c*T+28))<50)G.near=s;
  for(const a of ALT)if(!P.ab[a.k]&&Math.abs(fy-a.r*T)<70&&Math.abs(px-(a.c*T+16))<30)learn(a.k);
  for(const o of G.lv.chests)if(!o.t&&Math.abs(px-o.x-14)<26&&Math.abs(P.y+40-o.y)<30){o.t=1;P.gain(10,40+G.zone*30,o.x,o.y-20);burst(o.x+14,o.y-10,24,['#ffd24a','#fff'],4,40,5)}
- if(Math.abs(px-7*T)<90&&Math.abs(fy-FL[2]*T)<140&&G.lv.at(7,FL[2]-1)==5){if(G.souls>=3){G.lv.R(7,FL[2]-12,1,12,0);shake(10);G.msg={t:200,a:'O portão se abriu!',b:'Entre na forja'}}else{G.tip='Portão selado: faltam '+(3-G.souls)+' alma(s) de chefão';G.tipT=2}}
- if(G.souls>=3&&px<5*T&&!G.winT)G.winT=90;
+ if(Math.abs(px-7*T)<90&&Math.abs(fy-FL[2]*T)<140&&G.lv.at(7,FL[2]-1)==5){if(G.souls>=4){G.lv.R(7,FL[2]-12,1,12,0);shake(10);G.msg={t:200,a:'O portão se abriu!',b:'Entre para enfrentar o chefe final'}}else{G.tip='Portão selado: faltam '+(4-G.souls)+' alma(s) de chefe';G.tipT=2}}
+ if(G.souls>=4&&px<5*T&&!G.winT&&!G.fin)entrarFinal();
  if(G.near&&Input.hit('interact'))openShop(G.near)}
 
 /* ---------- Atualização ---------- */
@@ -107,7 +107,7 @@ function hud(){const P=G.pl;
  g.fillStyle='#012';g.fillRect(16,38,200,12);g.fillStyle='#3a8aff';g.fillRect(16,38,200*P.mp/P.mmx,12);g.fillStyle='rgba(255,255,255,.25)';g.fillRect(16,38,200*P.mp/P.mmx,4);
  g.fillStyle='#2a2a10';g.fillRect(16,56,200,8);g.fillStyle='#ffd24a';g.fillRect(16,56,200*cl(P.xp/P.xn(),0,1),8);
  g.fillStyle='#fff';g.font='11px Georgia';g.textAlign='left';g.fillText('HP '+Math.ceil(P.hp),20,27);g.fillText('MP '+Math.floor(P.mp),20,48);g.fillText('Nv '+P.lv,222,65);
- g.textAlign='right';g.fillStyle='#ffd24a';g.font='bold 16px Georgia';g.fillText(P.gold+' ouro',VW-14,28);g.font='13px Georgia';g.fillText('Almas '+G.souls+'/3',VW-14,46);
+ g.textAlign='right';g.fillStyle='#ffd24a';g.font='bold 16px Georgia';g.fillText(P.gold+' ouro',VW-14,28);g.font='13px Georgia';g.fillText('Almas '+G.souls+'/4',VW-14,46);
  g.fillStyle='rgba(0,0,0,.55)';g.fillRect(224,14,34,34);const m=MAGICS[P.mi];g.fillStyle=P.ab[m.k]?m.col:'#444';g.beginPath();g.arc(241,31,10,0,6.28);g.fill();g.fillStyle='#000';g.font='bold 12px Georgia';g.textAlign='center';g.fillText('FGC'[P.mi],241,35);
  g.fillStyle='rgba(0,0,0,.55)';g.fillRect(10,76,130,26);g.save();g.translate(26,92);g.scale(.35,.35);drawWeapon(P.wi,P.wi==1?1.2:.9,P.wi==1?10:0);g.restore();
  g.fillStyle='#ffe9c4';g.font='13px Georgia';g.textAlign='left';g.fillText(WEAPONS[P.wi].n+(P.thrown&&P.thrown.wi==P.wi?' (fora)':''),42,94);

@@ -11,7 +11,7 @@ const DBG={
  ab(k,on){const P=G.pl,M=['fire','ice','heal','none'];P.ab[k]=on?1:0;P.ab.sword=1;if(!P.ab[WK[P.wi]])P.wi=0;if(!P.ab[M[P.mi]])P.mi=P.next(M,P.mi)},
  all(on){for(const[k]of DBGAB)DBG.ab(k,on)},
  flag(k,on){G.pl[k]=on?1:0},
- souls(v){G.souls=cl(Math.round(+v)||0,0,3)},
+ souls(v){G.souls=cl(Math.round(+v)||0,0,4)},
  heal(){const P=G.pl;P.hp=P.mhp;P.mp=P.mmx;P.dead=0},
  tp(l,c){const P=G.pl;l=cl(l|0,0,4);c=cl(c|0,2,MW-3);P.x=c*T+5;P.y=G.lv.gt[l][c]*T-41;P.vx=P.vy=0;P.sp={x:P.x,y:P.y};G.cam.x=cl(P.x-VW/2,0,MW*T-VW);G.cam.y=cl(P.y-VH*.55,0,MH*T-VH)},
  kill(r){const P=G.pl;let n=0;for(const e of G.en)if(!e.dead&&Math.hypot(e.x-P.x,e.y-P.y)<(r||900)){hurtEnemy(e,99999,0,'phys');n++}return n}};
@@ -28,9 +28,9 @@ if(typeof document.createElement==='function')(function(){
   btn=(nm,fn)=>h('button',{type:'button',textContent:nm,on:{click:()=>{fn();refresh();drop()}}}),
   sel=(opts)=>{const e=h('select');for(const[v,n]of opts){const o=h('option',{value:v,textContent:n});e.appendChild(o)}return e},
   refresh=()=>{if(G.pl)for(const f of upd)f()};
- const kp=sel([['2:12','Início'],['2:7','Portão do início'],...ALT.map(a=>[a.l+':'+a.c,'Altar: '+ABIL[a.k][0]]),['0:1250','Dragão (Nuvens)'],['3:1260','Verme (Caverna)'],['4:1300','Guardião (Inferno)']]),
+ const kp=sel([['2:12','Início'],['2:7','Portão do início'],...ALT.map(a=>[a.l+':'+a.c,'Altar: '+ABIL[a.k][0]]),['0:1235','Dragão (Nuvens)'],['1:1235','Colosso (Montanhas)'],['3:1235','Verme (Caverna)'],['4:1260','Guardião (Inferno)'],['final','Soberano (chefe final)']]),
   lay=sel(ZN.map((n,i)=>[i,n])),col=h('input',{type:'number',value:'12'});
- const soul=h('input',{type:'number',min:0,max:3,on:{change:()=>{DBG.souls(soul.value);drop()}}});upd.push(()=>{if(document.activeElement!==soul)soul.value=G.souls});
+ const soul=h('input',{type:'number',min:0,max:4,on:{change:()=>{DBG.souls(soul.value);drop()}}});upd.push(()=>{if(document.activeElement!==soul)soul.value=G.souls});
  panel.appendChild(h('h3',{textContent:'Debug (F2 fecha) — o jogo continua rodando'}));
  panel.appendChild(h('h3',{textContent:'Status'}));
  const g1=h('div',{className:'g'});for(const[k,n]of DBGST)g1.appendChild(num(k,n));panel.appendChild(g1);
@@ -44,7 +44,7 @@ if(typeof document.createElement==='function')(function(){
  for(const[k,n]of DBGFL)panel.appendChild(chk(n,()=>G.pl[k],on=>DBG.flag(k,on)));
  panel.appendChild(btn('Eliminar inimigos próximos',()=>DBG.kill(900)));
  panel.appendChild(h('h3',{textContent:'Teleportar'}));
- panel.appendChild(h('label',{},kp,btn('Ir',()=>{const[l,c]=kp.value.split(':');DBG.tp(+l,+c)})));
+ panel.appendChild(h('label',{},kp,btn('Ir',()=>{if(kp.value=='final'){G.souls=4;entrarFinal();return}const[l,c]=kp.value.split(':');DBG.tp(+l,+c)})));
  panel.appendChild(h('label',{},lay,col,btn('Ir',()=>DBG.tp(+lay.value,+col.value))));
  panel.appendChild(h('p',{textContent:'Clique no jogo para devolver o teclado ao personagem.'}));
  document.getElementById('wrap').appendChild(panel);

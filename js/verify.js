@@ -20,7 +20,7 @@ function verifyWorld(L){const iss=[],sr=FL[2]-1,A=bfsWorld(L,12,sr,0),B=bfsWorld
  const need=(S,nome,c,l)=>{if(!S.at(c,flr(l,c)))iss.push(nome+' inacessível (coluna '+c+', nível '+l+')')};
  for(const a of ALT){const i=ORDEM.indexOf(a.k);need(ORDEM.indexOf('dj')<i?B:A,'altar '+a.k+' (na ordem: '+(i+1)+'º)',a.c,a.l)}
  if(B.at(3,flr(2,3)))iss.push('a forja do início está acessível com o portão fechado');
- need(A,'fim da Terra (sem pulo duplo)',MW-10,2);
+ need(A,'fim da Terra (sem pulo duplo)',1318,2);
  for(const x of CASTLES){need(A,'entrada do castelo',x-2,2);need(A,'saída do castelo',x+CW+1,2)}
  for(let l=0;l<2;l++)for(let c=1;c<MW-1;c++)if(A.at(c,flr(l,c))){iss.push('nível '+l+' acessível sem pulo duplo (coluna '+c+')');break}
  for(const s of SHOPS)need(B,'loja '+s.k,s.c,s.l);
