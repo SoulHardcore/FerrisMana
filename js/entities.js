@@ -169,4 +169,4 @@ class Enemy{
   g.restore()}}
 /* chefes novos (ver chefes.js): definidos aqui porque o mundo é criado logo na carga */
 ETYPES.colosso={w:100,h:118,hp:2600,col:'#8a8a98',sp:1.8,boss:1,main:1,touch:18,armor:1};
-ETYPES.soberano={w:56,h:92,hp:4800,col:'#c8a0ff',sp:2.4,boss:1,final:1,touch:20};
+ETYPES.soberano={w:56,h:92,hp:4200,col:'#c8a0ff',sp:2.4,boss:1,final:1,touch:20};
