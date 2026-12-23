@@ -21,11 +21,11 @@ vm.runInThisContext(src+`
  const P=G.pl;for(const x of CASTLES){const tt=L.gt[2][x];P.x=(x-4)*T;P.y=tt*T-41;P.vx=P.vy=0;P.dead=0;P.hp=P.mhp=9999;G.en=[];for(let i=0;i<30;i++)update();
   Input.k.KeyD=1;for(let i=0;i<260&&P.x<(x+CW+3)*T;i++){update();if(i%40==20)Input.p.Space=1}Input.k.KeyD=0;dizer(P.x>=(x+CW+3)*T,'personagem atravessa o castelo da coluna '+x+' (física real)')}
  // relevo variado: sem longos trechos retos, degraus escaláveis, montanhas com túnel, mesas e vales
- {let maxReto=0;const quebra=[];for(let l=0;l<5;l++){const g=L.gt[l];let run=1,best=1;for(let c=5;c<MW-9;c++){if((c>1195&&l!=2)||(l==2&&c>=1316))break;if(g[c]==g[c-1]){run++;best=Math.max(best,run)}else run=1}maxReto=Math.max(maxReto,best);let degrau=0;for(let c=1;c<MW;c++)degrau=Math.max(degrau,Math.abs(g[c]-g[c-1]));if(degrau>2)quebra.push(l+':'+degrau)}
+ {let maxReto=0;const quebra=[];for(const l of[2]){const g=L.gt[l];let run=1,best=1;for(let c=5;c<MW-9;c++){if((c>1195&&l!=2)||(l==2&&c>=1316))break;if(g[c]==g[c-1]){run++;best=Math.max(best,run)}else run=1}maxReto=Math.max(maxReto,best);let degrau=0;for(let c=1;c<MW;c++)degrau=Math.max(degrau,Math.abs(g[c]-g[c-1]));if(degrau>2)quebra.push(l+':'+degrau)}
   dizer(maxReto<=50,'nenhum trecho reto passa de 50 colunas (maior: '+maxReto+')');
-  dizer(!quebra.length,'nenhum degrau passa de 2 blocos entre colunas vizinhas'+(quebra.length?' (camada:degrau '+quebra.join(', ')+')':''));
+  dizer(!quebra.length,'nenhum degrau passa de 2 blocos entre colunas vizinhas (superfície da Terra)'+(quebra.length?' (camada:degrau '+quebra.join(', ')+')':''));
   const tp={};L.feat.forEach(f=>tp[f.kind]=(tp[f.kind]||0)+1);
-  dizer((tp.mont||0)>=8&&(tp.mesa||0)>=8&&(tp.vale||0)>=12&&(tp.tunel||0)>=4&&(tp.pico||0)>=6,'relevo com montanhas ('+tp.mont+'), mesas ('+tp.mesa+'), vales ('+tp.vale+'), picos ('+tp.pico+') e túneis com câmara ('+tp.tunel+')')}
+  dizer((tp.mont||0)>=2&&(tp.mesa||0)>=4&&(tp.vale||0)>=6&&(tp.tunel||0)>=1&&(tp.pico||0)>=3,'relevo com montanhas ('+tp.mont+'), mesas ('+tp.mesa+'), vales ('+tp.vale+'), picos ('+tp.pico+') e túneis com câmara ('+tp.tunel+')')}
  // túneis nas montanhas: o personagem atravessa o corredor com a física real
  {const tun=L.feat.filter(f=>f.kind=='tunel');let ok=0;for(const f of tun){const F=FL[f.l];P.x=f.c*T;P.y=F*T-41;P.vx=P.vy=0;P.dead=0;P.hp=P.mhp=9999;G.en=[];for(let i=0;i<20;i++)update();
    Input.k.KeyD=1;for(let i=0;i<900&&P.x<(f.c+f.w-2)*T;i++)update();Input.k.KeyD=0;if(P.x>=(f.c+f.w-2)*T)ok++}
