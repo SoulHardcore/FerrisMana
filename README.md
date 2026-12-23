@@ -51,6 +51,9 @@ Quatro classes. Só a **Sem Classe** começa liberada; as outras são desbloquea
 - **Arqueiro** (adaga em J, arco em K): Chuva de Flechas, Flecha Perfurante, Salto Atirando. Passiva Olho de Águia (+25% de dano das flechas).
 I usa a habilidade selecionada e O troca entre as três. O Mestre Aldric (perto do início, tecla E) ensina a Carga do Ataque depois de 8 abates.
 
+## Mini chefes
+16 mini chefes espalhados pelos 5 níveis (3 em Nuvens, 3 em Montanhas, 4 na Terra, 3 na Caverna, 3 no Inferno; aparecem como pontos roxos no minimapa). Cada um tem silhueta própria, 3 ataques e um quarto na fúria (abaixo de 50% de vida) e dá uma recompensa permanente: vida, mana, dano, armadura, recarga mais rápida, vampirismo, regeneração de vida ou de mana, ouro. Não dão almas.
+
 ## Relevo
 Cada nível tem ondulações, vales, picos, mesas com degraus de 2 blocos e montanhas de até 12 blocos com túneis e câmaras com baú raro. Os trechos retos não passam de 50 colunas e nenhum degrau passa de 2 blocos, então tudo que se desce, dá para subir de volta. As escadas entre os 5 níveis, os castelos com salão de passagem e os pontos de entrada continuam validados por `node tools/verificar-mundo.js`.
 
