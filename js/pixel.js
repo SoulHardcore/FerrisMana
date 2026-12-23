@@ -1,7 +1,7 @@
 'use strict';
 /* Etapa 2: pipeline de pixel art. O quadro é reduzido para 480x288 (pixel de 2x2), quantizado numa paleta fixa com
    dithering ordenado e ampliado sem suavização. Textos são desenhados depois, em resolução cheia, para continuarem legíveis. */
-const PIX={on:typeof document.createElement=='function',W:320,H:192};
+const PIX={on:typeof document.createElement=='function',W:480,H:288};
 /* paleta fixa de 32 cores (estilo Endesga-32) */
 PIX.pal=['be4a2f','d77643','ead4aa','e4a672','b86f50','733e39','3e2731','a22633','e43b44','f77622','feae34','fee761','63c74d','3e8948','265c42','193c3e','124e89','0099db','2ce8f5','ffffff','c0cbdc','8b9bb4','5a6988','3a4466','262b44','181425','ff0044','68386c','b55088','f6757a','e8b796','c28569'].map(h=>[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]);
 if(PIX.on){try{
@@ -18,10 +18,10 @@ const _f=g.fillText.bind(g),_s=g.strokeText.bind(g);
  render=function(){
   if(!G.lv||G.st=='title'){return _r()}
   PIX.fila.length=0;PIX.cap=true;try{_r()}finally{PIX.cap=false}
-  const lo=PIX.lg;lo.imageSmoothingEnabled=true;lo.drawImage(C,0,0,PIX.W,PIX.H);
+  const lo=PIX.lg;lo.imageSmoothingEnabled=false;lo.drawImage(C,0,0,PIX.W,PIX.H);
   const im=lo.getImageData(0,0,PIX.W,PIX.H),d=im.data,W=PIX.W,H=PIX.H,P=PIX.pal,LU=PIX.LU,n=W*H;
   const idx=PIX.idx||(PIX.idx=new Uint8Array(n)),lum=PIX.lum||(PIX.lum=new Uint8Array(n));
-  for(let y=0;y<H;y++){const by=(y&3)*4;for(let x=0;x<W;x++){const i=(y*W+x)*4,t=(B[by+(x&3)]-7.5)*.5;let r=d[i]+t,gg=d[i+1]+t,b=d[i+2]+t;r=r<0?0:r>255?255:r;gg=gg<0?0:gg>255?255:gg;b=b<0?0:b>255?255:b;const k=LU[((r>>3)<<10)|((gg>>3)<<5)|(b>>3)];idx[y*W+x]=k;const p=P[k];lum[y*W+x]=(p[0]*3+p[1]*6+p[2])/10}}
+  for(let y=0;y<H;y++){const by=(y&3)*4;for(let x=0;x<W;x++){const i=(y*W+x)*4,t=(B[by+(x&3)]-7.5)*0;let r=d[i]+t,gg=d[i+1]+t,b=d[i+2]+t;r=r<0?0:r>255?255:r;gg=gg<0?0:gg>255?255:gg;b=b<0?0:b>255?255:b;const k=LU[((r>>3)<<10)|((gg>>3)<<5)|(b>>3)];idx[y*W+x]=k;const p=P[k];lum[y*W+x]=(p[0]*3+p[1]*6+p[2])/10}}
   /* contorno interno escuro nas bordas de objetos claros contra fundo escuro */
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const o=y*W+x,l=lum[o];let e=0;if(x>0&&l-lum[o-1]>64)e=1;else if(x<W-1&&l-lum[o+1]>64)e=1;else if(y>0&&l-lum[o-W]>64)e=1;else if(y<H-1&&l-lum[o+W]>64)e=1;const p=P[idx[o]],i=o*4,f=e?.42:1;d[i]=p[0]*f;d[i+1]=p[1]*f;d[i+2]=p[2]*f;d[i+3]=255}
   lo.putImageData(im,0,0);

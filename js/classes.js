@@ -5,7 +5,7 @@ const CLASSES={
  sam:{n:'Samurai',ic:'⛩',d:''},
  esp:{n:'Espada e Escudo',ic:'⚔',d:'Ataque rápido com a espada. Segure o botão direito (K) para erguer o escudo: bloqueia golpes de frente e apara no momento certo. Mantém carga, especiais e combos da espada.'},
  arc:{n:'Arqueiro',ic:'➶',d:'O ataque (J) dispara flechas rápidas. Segure o botão direito (K) para carregar o tiro pesado: mais dano, atravessa inimigos e causa impacto reforçado.'}};
-G.cls='sem';try{const s=localStorage.getItem('fm_cls');if(CLASSES[s])G.cls=s}catch(e){}
+G.cls='sem';try{localStorage.removeItem('fm_cls')}catch(e){}
 function setClasse(c){if(!CLASSES[c])return;G.cls=c;try{localStorage.setItem('fm_cls',c)}catch(e){}if(G.pl)G.pl.cls=c}
 /* rótulos corretos dos botões do mouse (m1 = meio, m2 = direito) */
 const _kn=keyName;
