@@ -11,7 +11,7 @@ class Player{
  constructor(){Object.assign(this,{x:12*T,y:104*T-41,w:22,h:40,vx:0,vy:0,face:1,onG:0,coy:0,jumps:0,dash:0,dcd:0,inv:0,atk:null,combo:0,comboT:0,wi:0,mi:2,
   hp:100,mhp:100,mp:100,mmx:100,thrown:null,hurtT:0,cast:0,kb:0,kbx:0,dead:0,gold:0,xp:0,lv:1,wl:0,ml:0,hl:0,ab:{sword:1},sp:{x:12*T,y:104*T-41},an:0,roll:0,rcd:0,rwin:0,spin:0,up:0,rd:1,ld:-99,acd:0,aspin:0,aarc:0,slam:0,slh:null,da:0,imp:0,impX:0,impY:0,sld:0,sdir:1,buf:0})}
  xn(){return 30+this.lv*25}
- get dm(){return(1+.15*this.wl)*(1+.04*(this.lv-1))*(this.imp2>0?1.3:1)}
+ get dm(){return(1+.15*this.wl)*(1+.04*(this.lv-1))*(this.imp2>0?1.3:1)*(1+(this.mdm||0))}
  next(list,i){for(let k=1;k<=list.length;k++){const j=(i+k)%list.length;if(this.ab[list[j]])return j}return i}
  gain(xp,gd,x,y){this.xp+=xp;this.gold+=gd;G.ft.push(new Float(x,y-14,'+'+gd+' ouro · +'+xp+' xp','#ffe27a'));
   while(this.xp>=this.xn()){this.xp-=this.xn();this.lv++;this.mhp+=10;this.mmx+=5;this.hp=this.mhp;this.mp=this.mmx;

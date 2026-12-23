@@ -2,6 +2,7 @@
 /* Etapa 5: 4 chefes principais + chefe final. Todos têm 3 ou mais fases, arena própria e uma mecânica própria.
    Dragão das Alturas (tempestade), Colosso das Montanhas (armadura), Verme das Profundezas (escavação e rochas),
    Guardião da Forja (escudo e lava) e Soberano das Almas (chefe final, 4 fases). */
+const MINI_D={};
 const CHEFE={
  drake:{nome:'Dragão das Alturas',sub:'Raios e tempestade',lim:[.66,.33],tel:25},
  colosso:{nome:'Colosso das Montanhas',sub:'Armadura de pedra: o machado a quebra',lim:[.66,.33],tel:28},
@@ -128,7 +129,7 @@ Enemy.prototype.draw=function(){
  return _cd2.call(this)};
 /* ---------- integração: HUD do chefe, almas, portão e arena final ---------- */
 const _bh=hud;
-hud=function(){if(G.fin){g.fillStyle='rgba(50,0,80,.28)';g.fillRect(0,0,VW,VH)}_bh();const b=G.boss;if(b&&!b.dead&&CHEFE[b.type]){const D=CHEFE[b.type],n=D.lim.length+1;
+hud=function(){if(G.fin){g.fillStyle='rgba(50,0,80,.28)';g.fillRect(0,0,VW,VH)}_bh();const b=G.boss;if(b&&!b.dead&&(CHEFE[b.type]||MINI_D[b.type])){const D=CHEFE[b.type]||MINI_D[b.type],n=D.lim.length+1;
   g.fillStyle='#0e0b16';g.fillRect(VW/2-214,12,428,44);pill(VW/2-212,12,424,34,9,'rgba(10,8,18,.92)','#8a6a2a');barra(VW/2-204,28,408,12,b.hp/b.maxhp,'#c070ff','#5a1fa0');
   for(const l of D.lim){g.fillStyle='#fff';g.fillRect(VW/2-204+408*l,27,2,14)}
   texto(D.nome+'  ·  fase '+(b.ph||1)+'/'+n,VW/2,24,'center',12)}
@@ -136,7 +137,7 @@ hud=function(){if(G.fin){g.fillStyle='rgba(50,0,80,.28)';g.fillRect(0,0,VW,VH)}_
   const tx=G.cls!='sem'?'Joguem com a Sem Classe para libertar novas classes':c?(unlocked().includes(c)?'Classe já liberada: ':'Golpe final com '+(ARMA_NOME[k]||'')+' libera: ')+CLASSES[c].n:'Use espada, katana ou adaga no golpe final para libertar uma classe';
   pill(VW/2-230,60,460,22,8,'rgba(10,8,18,.85)','#8a6a2a');texto(tx,VW/2,76,'center',12,c&&!unlocked().includes(c)?'#ffe27a':'#d8c8e8')}};
 const _ent=Enemy.prototype.update;
-Enemy.prototype.update=function(){if(CHEFE[this.type]&&!this.dead){if(this.flash>0)this.flash--;return chefeAI(this,G.pl)}return _ent.call(this)};
+Enemy.prototype.update=function(){if(CHEFE[this.type]&&!this.dead){if(this.flash>0)this.flash--;return chefeAI(this,G.pl)}if(MINI_D[this.type]&&!this.dead){if(this.flash>0)this.flash--;return miniAI(this,G.pl)}return _ent.call(this)};
 /* a morte dos chefes principais dá uma alma; o final encerra o jogo */
 const _hd=hurtEnemy;
 hurtEnemy=function(e,dmg,kx,kind){const was=e.dead;_hd(e,dmg,kx,kind);if(!was&&e.dead&&(e.main||e.final)){abrirArena();G.boss=null;if(e.final)vitoriaFinal(e)}};
@@ -152,7 +153,7 @@ function vitoriaFinal(e){let msg='';const P=G.pl,c=G.cls=='sem'?classeDoGolpe({v
 /* reinício das lutas quando o jogador cai */
 const _cu3=Player.prototype.update;
 Player.prototype.update=function(){const r=_cu3.call(this);
- if(this.dead){for(const e of G.en)if(CHEFE[e.type]&&e.on&&!e.dead){e.on=0;e.hp=e.maxhp;e.ph=1;e.st=0;e.phT=0;e.hid=e.type=='worm'?1:0;e.wind=0;if(e.type=='soberano')e.x=e.xc-e.w/2;if(e.armor!==undefined&&e.type!='soberano')e.armor=1;if(G.boss===e)G.boss=null}
+ if(this.dead){for(const e of G.en)if((CHEFE[e.type]||MINI_D[e.type])&&e.on&&!e.dead){e.on=0;e.hp=e.maxhp;e.ph=1;e.st=0;e.phT=0;e.hid=e.type=='worm'?1:0;e.wind=0;if(e.type=='soberano')e.x=e.xc-e.w/2;if(e.armor!==undefined&&e.type!='soberano')e.armor=1;if(G.boss===e)G.boss=null}
   abrirArena();if(G.fin){sairFinal()}G.pr=G.pr.filter(p=>p.type!='zona'&&p.type!='rocha')}
  else if(G.fin&&G.souls>=4&&this.x<1300*T&&!G.winT)sairFinal();
  return r};
