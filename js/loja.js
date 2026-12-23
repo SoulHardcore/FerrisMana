@@ -44,15 +44,17 @@ if(typeof document.createElement==='function'&&document.head){const st=document.
 /* ---------- lojas no mundo: barracas com telhado, balcão, lanterna, placa e mercador ---------- */
 const LOJA_COR={F:['#c9553a','#8a2e1c'],M:['#4a7aff','#2a3f9a'],H:['#4ab86a','#256b3c']},LOJA_NOME={F:'Ferreiro',M:'Mago',H:'Curandeiro'};
 function desenhaLoja(s,t){const cx=s.c*T+28,y=s.r*T,k=s.k,[c1,c2]=LOJA_COR[k],bal=Math.sin(t/38+s.c)*1.5,fl=.75+.25*Math.sin(t/5+s.c*3);
- g.save();g.translate(cx,y);
+ g.save();g.translate(cx,y);g.scale(.8,.8);
  g.fillStyle='rgba(0,0,0,.28)';g.beginPath();g.ellipse(0,1,58,6,0,0,6.283);g.fill();
  /* parede de fundo em tábuas */
  g.fillStyle='#2e1d10';g.fillRect(-42,-74,84,52);g.fillStyle='#3d2815';for(let i=-42;i<42;i+=12)g.fillRect(i,-74,2,52);g.fillStyle='rgba(0,0,0,.25)';g.fillRect(-42,-74,84,6);
- /* mercador atrás do balcão */
+ /* mercador atrás do balcão (maior que a barraca, para ficar na escala do personagem) */
+ g.save();g.translate(0,-22);g.scale(1.5,1.5);g.translate(0,22);
  const MC={F:'#6a4a30',M:'#5a3a9a',H:'#e8e8f0'}[k];g.fillStyle=MC;rr(-11,-52,22,30,8,8,0,0);g.fill();g.fillStyle='#e0b48a';g.beginPath();g.arc(0,-58,7,0,6.283);g.fill();g.fillStyle='#fff';g.fillRect(-4,-60,2,2);g.fillRect(2,-60,2,2);g.fillStyle='#111';g.fillRect(-3.5,-59.5,1,1.4);g.fillRect(2.5,-59.5,1,1.4);
  if(k=='M'){g.fillStyle='#3a2470';g.beginPath();g.moveTo(-10,-63);g.lineTo(0,-86);g.lineTo(10,-63);g.closePath();g.fill();g.fillStyle='#ffd36b';g.beginPath();g.arc(0,-74,2,0,6.283);g.fill()}
  else if(k=='H'){g.fillStyle='#e8e8f0';g.beginPath();g.arc(0,-60,9,Math.PI,0);g.fill();g.fillStyle='#d03a3a';g.fillRect(-1.5,-72,3,8);g.fillRect(-4,-69.5,8,3)}
  else{g.fillStyle='#4a3020';g.fillRect(-8,-66,16,5);g.fillStyle='#8a8a98';g.fillRect(-6,-46,12,22)}
+ g.restore();
  /* balcão */
  g.fillStyle='#8a5d30';rr(-50,-28,100,9,3,3,0,0);g.fill();g.fillStyle='#6a4524';g.fillRect(-48,-19,96,19);g.fillStyle='#4a2f16';for(let i=-48;i<48;i+=16)g.fillRect(i,-19,2,19);g.fillStyle=c1;g.fillRect(-48,-19,96,4);
  /* mercadorias */

@@ -135,7 +135,7 @@ function npcFala(){const n0=npcPerto();if(n0&&n0.k=='K')return kaoriFala();const
  else G.msg={t:200,a:'Mestre Aldric',b:'Segure J para carregar. Quanto mais forte a arma, mais demora.'}}
 const _dp6=drawPOI;
 drawPOI=function(){_dp6();const P=G.pl;for(const n of NPCS){if(n.l!=2)continue;const x=n.c*T+16,y=n.r*T;if(x<G.cam.x-60||x>G.cam.x+VW+60)continue;const t=G.tm;
-  g.save();g.translate(x,y);g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(0,0,14,4,0,0,6.28);g.fill();
+  g.save();g.translate(x,y);g.scale(1.3,1.3);g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(0,0,14,4,0,0,6.28);g.fill();
   g.fillStyle=n.k=='K'?'#a02a3a':'#5a3a8a';g.beginPath();g.moveTo(-11,0);g.lineTo(-8,-30);g.lineTo(8,-30);g.lineTo(11,0);g.fill();g.fillStyle=n.k=='K'?'#c0485a':'#7a56b0';g.fillRect(-8,-30,16,5);
   g.fillStyle='#e8c9a0';g.fillRect(-5,-42,10,11);g.fillStyle='#e8e8f0';g.beginPath();g.moveTo(-6,-32);g.lineTo(0,-24);g.lineTo(6,-32);g.fill();g.fillRect(-6,-44,12,4);
   g.fillStyle='#2a1a3a';g.fillRect(-3,-39,2,2);g.fillRect(2,-39,2,2);if(n.k!='K'){g.fillStyle='#7a5a3a';g.fillRect(12,-38,3,38);g.fillStyle=P.ab.charge?'#9be8ff':'#ffd36b';g.beginPath();g.arc(13.5,-41,4+Math.sin(t/10),0,6.28);g.fill()}
