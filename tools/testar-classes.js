@@ -11,7 +11,7 @@ vm.runInThisContext(src+`
 ;(function(){let falhas=0;const dizer=(ok,msg)=>{console.log((ok?'OK    ':'FALHA ')+msg);if(!ok)falhas++};
  start();const P=G.pl,I=Input;
  const lim=()=>{for(const k in I.k)I.k[k]=0;for(const k in I.p)I.p[k]=0};
- const pronto=(c)=>{lim();setClasse(c,true);G.en=[];G.pr=[];P.hp=P.mhp=9999;P.mp=P.mmx=100;P.dead=0;P.atk=null;P.dash=0;P.roll=0;P.sld=0;P.slam=0;P.inv=0;P.cast=0;P.hcd=[0,0,0];P.hab=0;P.xcd=0;P.dcd=0;P.noswap=1;P.nopas=1;P.ab.dash=1;P.ab.spear=1;P.ab.axe=1;P.imp2=0;P.apar=0;P.ctr=0;P.hz=0;P.sis=0;P.kn=null;P.x=14*T;P.y=FL[2]*T-41;P.vx=P.vy=0;P.face=1;for(let i=0;i<20;i++)update()};
+ const pronto=(c)=>{lim();setClasse(c,true);G.en=[];G.pr=[];P.hp=P.mhp=9999;P.mp=P.mmx=100;P.dead=0;P.atk=null;P.dash=0;P.roll=0;P.sld=0;P.slam=0;P.inv=0;P.cast=0;P.hcd=[0,0,0];P.hab=0;P.xcd=0;P.dcd=0;P.noswap=1;P.nopas=1;P.ab.dash=1;P.ab.roll=1;P.ab.air=1;P.ab.spear=1;P.ab.axe=1;P.imp2=0;P.apar=0;P.ctr=0;P.hz=0;P.sis=0;P.kn=null;P.x=14*T;P.y=FL[2]*T-41;P.vx=P.vy=0;P.face=1;for(let i=0;i<20;i++)update()};
  const alvo=(dx,dy)=>{const e=new Enemy('golem',0,0);e.x=P.x+dx;e.y=P.y+40-e.h+(dy||0);e.hp=e.maxhp=9e5;e.armor=0;e.sp=0;e.cd=1e9;e.touch=0;G.en.push(e);return e};
  const usa=(i)=>{P.hab=i;I.k.KeyI=1;I.p.KeyI=1;update();I.k.KeyI=0;I.p.KeyI=0};
  // 1. estrutura das classes
