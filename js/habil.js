@@ -137,7 +137,7 @@ drawPOI=function(){_dp6();const P=G.pl;for(const n of NPCS){if(n.l!=2)continue;c
   g.font='bold 11px Georgia';g.fillStyle='#fff';g.textAlign='center';g.fillText(n.n,0,-62);g.restore()}
  const n=npcPerto();if(n&&G.st=='play'){g.fillStyle='#ffd36b';g.font='14px Georgia';g.textAlign='center';g.fillText(BIND.interact.map(keyName).join(' / ')+': falar com '+n.n,G.cam.x+VW/2,G.cam.y+VH-52)}};
 const _hu2=Player.prototype.update;
-Player.prototype.update=function(){if(!this.dead&&G.st=='play'&&Input.hit('interact')&&!G.near){const n=npcPerto();if(n)npcFala()}return _hu2.call(this)};
+Player.prototype.update=function(){if(!this.dead&&G.st=='play'&&!G.near&&Input.hit('interact')){const n=npcPerto();if(n)npcFala()}return _hu2.call(this)};
 /* ---------- menu de classe com bloqueios ---------- */
 menuClasse=function(){let h=ov.innerHTML;const i=h.indexOf('<button id="b">Jogar</button>');if(i<0)return;
  h=h.replace('Ache o Pulo Duplo no Inferno para subir às montanhas e nuvens.','Siga os altares na ordem: Cura, Pulo Duplo, Lança, Fogo, Esquiva, Gelo e Machado.');
