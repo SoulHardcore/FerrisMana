@@ -107,11 +107,11 @@ class Player{
   if(this.hp<=0){this.hp=0;this.dead=1;burst(this.x+11,this.y+20,40,['#d02030','#fff'],5,50);tip('Você caiu. Voltando ao último ponto salvo...');G.tipT=150;setTimeout(respawn,1200)}}
  draw(){if(this.dead||(this.hurtT>0&&Math.floor(G.tm/3)%2))return;
   if(this.onG){g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(this.x+11,this.y+40,14,4,0,0,6.28);g.fill()}
-  g.save();g.translate(this.x+11,this.y);g.scale(this.face,1);if(this.aspin>0)g.scale(Math.cos(G.tm*.9),1);if(this.roll>0){g.translate(0,22);g.rotate(G.tm*.6);g.translate(0,-22)}if(this.sld>0){g.translate(0,-18);g.translate(0,28);g.rotate(-1.2);g.translate(0,-28)}
+  g.save();g.translate(this.x+11,this.y);g.scale(this.face,1);if(this.aspin>0)g.scale(Math.cos(G.tm*.9),1);
   const mv=this.onG&&Math.abs(this.vx)>.5,wk=mv?Math.sin(G.tm/3)*5:0,br=this.onG&&!mv?Math.sin(G.tm/22)*.8:0,air=!this.onG,
    cp=Math.abs(this.vx)*2.2+(air?cl(this.vy,-8,10)*.8:0),fl=Math.sin(G.tm/6)*2,pl=Math.sin(G.tm/7);
   SPR.body(this,br,air,mv);
-  if(!this.thrown||this.thrown.wi!=this.wi||this.atk){g.save();g.translate(8,20);
+  if(!(this.roll>0||this.sld>0)&&(!this.thrown||this.thrown.wi!=this.wi||this.atk)){g.save();g.translate(8,20);
    if(this.atk&&this.atk.dmg>0){const a=this.atk,p=a.t/a.w.dur,w=a.w,la=Math.atan2(Math.sin(this.an),this.face*Math.cos(this.an))+1.5708;
     if(this.wi==0)drawWeapon(0,la-1.3+2.6*p);else if(this.wi==1)drawWeapon(1,la,Math.sin(p*3.14)*30);else drawWeapon(2,la-1.8+3.2*p*p);
     if(this.wi!=1&&p>.25&&p<.95){g.strokeStyle='rgba(255,255,255,'+(1-p)+')';g.lineWidth=a.c==2||this.wi==2?8:4;g.beginPath();g.arc(0,0,w.reach-4,la-2.87,la-2.87+p*2.6);g.stroke();g.lineWidth=1}}
