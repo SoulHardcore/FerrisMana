@@ -8,8 +8,8 @@ const HAB={
  esp:{pas:['Armadura Pesada','-15% de dano recebido'],a:[['Aparo Perfeito',10,'Anula o próximo golpe e atordoa quem está perto'],['Investida de Escudo',15,'Avança com o escudo empurrando inimigos'],['Golpe Sísmico',25,'Salta e esmaga o chão com uma onda de choque']]},
  arc:{pas:['Olho de Águia','+25% de dano das flechas'],a:[['Chuva de Flechas',22,'Uma saraivada cai à frente'],['Flecha Perfurante',12,'Disparo veloz que atravessa vários inimigos'],['Salto Atirando',10,'Salta para trás disparando três flechas']]}};
 const HCD=[[120,200,600],[110,200,100],[150,150,200],[240,110,150]];
-const CLASSE_ARMA={sam:'katana',esp:'sword',arc:'dagger'},ARMA_NOME={sword:'Espada',katana:'Katana',dagger:'Adaga'};
-const VSC={sword:{ds:1,dr:0,dd:1},katana:{ds:.78,dr:10,dd:1.05},dagger:{ds:.6,dr:-16,dd:.62}};
+const CLASSE_ARMA={sam:'katana',esp:'sword',arc:'dagger'},ARMA_NOME={fist:'Punhos',sword:'Espada',katana:'Katana',dagger:'Adaga'};
+const VSC={fist:{ds:.6,dr:-22,dd:.55},sword:{ds:1,dr:0,dd:1},katana:{ds:.78,dr:10,dd:1.05},dagger:{ds:.6,dr:-16,dd:.62}};
 Object.assign(CLASSES,{
   sem:{n:'Sem Classe',ic:'✦',d:'Classe inicial. Pode usar todas as armas do jogo. Derrote o chefão final com a arma de uma classe para libertá-la.'},
  sam:{n:'Samurai',ic:'⛩',d:'Katana veloz e kunai. Golpes críticos e habilidades de corte, contra-ataque e teleporte.'}});
@@ -23,7 +23,7 @@ function classeDoGolpe(P){return{sword:'esp',katana:'sam',dagger:'arc'}[P.v0||'s
 if(!unlocked().includes(G.cls))G.cls='sem';
 const _sc=setClasse;
 setClasse=function(c,force){if(!CLASSES[c]||(!force&&!unlocked().includes(c)))return;_sc(c);aplicaClasse(G.pl)};
-function aplicaClasse(P){if(!P)return;P.cls=G.cls=P.cls||G.cls;const c=P.cls;P.hab=0;P.hcd=[0,0,0];if(c!='sem'){P.v0=CLASSE_ARMA[c];P.wi=0}else if(!P.v0||!P.ow)P.v0='sword';P.ow=P.ow||{katana:0,dagger:0};P.kcd=0;P.apar=0;P.ctr=0;P.hz=0;P.sis=0;P.imp2=0}
+function aplicaClasse(P){if(!P)return;P.cls=G.cls=P.cls||G.cls;const c=P.cls;P.hab=0;P.hcd=[0,0,0];if(c!='sem'){P.v0=CLASSE_ARMA[c];P.wi=0}else if(!P.v0||!P.ow)P.v0='fist';P.ow=P.ow||{sword:0,katana:0,dagger:0};P.kcd=0;P.apar=0;P.ctr=0;P.hz=0;P.sis=0;P.imp2=0}
 Player.prototype.W=function(){return WEAPONS[this.wi]};
 Player.prototype.vsc=function(){return this.wi==0?VSC[this.v0||'sword']:VSC.sword};
 /* ---------- projéteis: kunai ---------- */
@@ -71,7 +71,7 @@ Player.prototype.update=function(){const I=Input;
  if(!this.dead&&G.st=='play'){
   if(I.hit('habnext')){this.hab=((this.hab||0)+1)%3;tip('Habilidade: '+this.habInfo()[0])}
   if(I.hit('classe'))this.useHab();
-  if(this.cls=='sem'&&I.hit('w1')&&this.wi==0){const o=['sword'].concat(this.ow.katana?['katana']:[],this.ow.dagger?['dagger']:[]);this.v0=o[(o.indexOf(this.v0)+1)%o.length];tip('Arma: '+ARMA_NOME[this.v0]);this.atk=null}
+  if(this.cls=='sem'&&I.hit('w1')&&this.wi==0){const o=['fist'].concat(this.ow.sword?['sword']:[],this.ow.katana?['katana']:[],this.ow.dagger?['dagger']:[]);this.v0=o[(o.indexOf(this.v0)+1)%o.length];tip('Arma: '+ARMA_NOME[this.v0]);this.atk=null}
   if(this.cls=='sam'&&this.wi==0&&I.hit('skill')&&this.kcd<=0&&!this.atk&&this.cast<=0){const a=this.an,px=this.x+11,py=this.y+20;this.face=Math.cos(a)>=0?1:-1;this.kcd=16;G.pr.push(new Proj({type:'kunai',x:px+Math.cos(a)*14,y:py+Math.sin(a)*14,vx:Math.cos(a)*16,vy:Math.sin(a)*16,dmg:4.5*this.dm,hits:new Set()}))}
   if(this.imp2>0){this.imp2--;this.dcd=0;this.rcd=0;if(this.imp2==0){G.ft.push(new Float(this.x+11,this.y-14,'Ímpeto acabou','#ffd36b'))}}
   if(this.ctr>0)this.ctr--;if(this.apar>0)this.apar--;
@@ -102,7 +102,8 @@ Player.prototype.gain=function(xp,gd,x,y){if(this.cls=='sem'){xp=Math.round(xp*1
 {const _at=Player.prototype.attack;Player.prototype.attack=function(){const r=_at.call(this);const a=this.atk;if(a&&!a.mv&&!a.vs&&this.wi==0&&this.v0&&this.v0!='sword'){const S=this.vsc(),w=a.w;a.vs=1;a.w=Object.assign(Object.create(Weapon.prototype),w,{dur:Math.max(5,Math.round(w.dur*S.ds)),hitAt:Math.max(2,Math.round(w.hitAt*S.ds)),reach:w.reach+S.dr});a.dmg*=S.dd}return r}}
 let WV='sword';const _dw2=drawWeapon;
 drawWeapon=function(i,a,x){if(i==0&&!ARCO&&WV!='sword'){g.save();g.rotate(a);g.translate(0,-x);
-  if(WV=='katana'){g.fillStyle='#2a2a3a';g.fillRect(-2,0,4,11);g.fillStyle='#c0a040';g.fillRect(-5,-2,10,3);g.fillStyle='#eef4ff';g.beginPath();g.moveTo(-2,-2);g.quadraticCurveTo(-4,-26,3,-46);g.lineTo(3,-44);g.quadraticCurveTo(2,-24,2.5,-2);g.fill();g.fillStyle='#fff';g.fillRect(-.5,-30,1,24)}
+  if(WV=='fist'){g.fillStyle='#e0a878';g.beginPath();g.arc(0,-4,5.5,0,6.28);g.fill();g.fillStyle='#b8805a';g.fillRect(-4,-1,8,3);g.fillStyle='#fff3';g.fillRect(-3,-8,3,2)}
+  else   if(WV=='katana'){g.fillStyle='#2a2a3a';g.fillRect(-2,0,4,11);g.fillStyle='#c0a040';g.fillRect(-5,-2,10,3);g.fillStyle='#eef4ff';g.beginPath();g.moveTo(-2,-2);g.quadraticCurveTo(-4,-26,3,-46);g.lineTo(3,-44);g.quadraticCurveTo(2,-24,2.5,-2);g.fill();g.fillStyle='#fff';g.fillRect(-.5,-30,1,24)}
   else{g.fillStyle='#4a3020';g.fillRect(-1.5,0,3,7);g.fillStyle='#a08a50';g.fillRect(-5,-2,10,2.5);g.fillStyle='#e4ecf8';g.beginPath();g.moveTo(-2.5,-2);g.lineTo(0,-20);g.lineTo(2.5,-2);g.fill()}
   g.restore();return}return _dw2(i,a,x)};
 {const _pd=Player.prototype.draw;Player.prototype.draw=function(){WV=this.v0||'sword';_pd.call(this);WV='sword';if(this.dead)return;const px=this.x+11,py=this.y+20;
@@ -111,11 +112,11 @@ drawWeapon=function(i,a,x){if(i==0&&!ARCO&&WV!='sword'){g.save();g.rotate(a);g.t
  if(this.imp2>0){g.save();g.globalCompositeOperation='lighter';g.fillStyle='rgba(255,180,60,.18)';g.beginPath();g.arc(px,py,30,0,6.28);g.fill();g.restore()}}}
 /* ---------- novo jogo ---------- */
 const _ng4=newGame;
-newGame=function(){_ng4();const P=G.pl;P.cls=G.cls;P.ow={katana:0,dagger:0};P.v0=null;P.q={s:0,k:0};aplicaClasse(P);P.ab.none=1;if(G.cls!='sem')P.ab.charge=0};
+newGame=function(){_ng4();const P=G.pl;P.cls=G.cls;P.ow={sword:0,katana:0,dagger:0};P.v0=null;P.q={s:0,k:0};aplicaClasse(P);P.ab.none=1;if(G.cls!='sem')P.ab.charge=0};
 if(G.pl){G.pl.q={s:0,k:0};aplicaClasse(G.pl)}
 /* ---------- loja: katana e adaga para a Sem Classe, itens por classe ---------- */
 {const _fi=LOJA.F.itens;LOJA.F.itens=P=>{let l=_fi(P).filter(i=>i.id!='escudo'||P.cls=='esp').filter(i=>i.id!='corda'||P.cls=='arc');
- if(P.cls=='sem'){P.ow=P.ow||{};for(const[k,n,pr,ic]of[['katana','Katana','Lâmina curva e veloz. Troque de arma apertando 1 com a espada equipada.',520],['dagger','Adaga','Muito rápida e curta. Troque de arma apertando 1.',420]])l.push({id:'w_'+k,ic:'⚔',nome:n,desc:pr,nivel:P.ow[k]?1:0,max:1,custo:ic,aplica:()=>P.ow[k]=1})}
+ if(P.cls=='sem'){P.ow=P.ow||{};for(const[k,n,pr,ic]of[['sword','Espada','Lâmina equilibrada. Troque de arma apertando 1.',180],['katana','Katana','Lâmina curva e veloz. Troque de arma apertando 1.',520],['dagger','Adaga','Muito rápida e curta. Troque de arma apertando 1.',420]])l.push({id:'w_'+k,ic:'⚔',nome:n,desc:pr,nivel:P.ow[k]?1:0,max:1,custo:ic,aplica:()=>P.ow[k]=1})}
  return l};
  const _cp=comprar;comprar=function(s,id){return _cp(s,id)}}
 /* ---------- NPC: Mestre Aldric ensina a carga do ataque ---------- */

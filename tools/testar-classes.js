@@ -26,7 +26,7 @@ vm.runInThisContext(src+`
  for(const[c,v,nome]of[['sam','katana','Katana'],['esp','sword','Espada'],['arc','dagger','Adaga']]){pronto(c);update();dizer(P.v0==v&&WEAPONS[0].n==nome,CLASSES[c].n+' usa '+nome)}
  {const dur={};for(const c of['esp','sam','arc']){pronto(c);P.cls=c;P.v0=CLASSE_ARMA[c];I.p.KeyJ=1;update();dur[c]=P.atk.w.dur;lim()}dizer(dur.arc<dur.sam&&dur.sam<dur.esp,'adaga é mais rápida que a katana, que é mais rápida que a espada ('+dur.arc+'<'+dur.sam+'<'+dur.esp+')')}
  pronto('esp');P.wi=1;update();dizer(P.wi==0,'classes com arma fixa não trocam para lança ou machado');
- pronto('sem');P.ow.katana=1;P.ow.dagger=1;I.k.Digit1=1;I.p.Digit1=1;update();dizer(P.v0=='katana','Sem Classe alterna a arma do slot 1 (tecla 1)');lim();
+ pronto('sem');P.v0=null;P.ow=null;aplicaClasse(P);dizer(P.v0=='fist','Sem Classe começa de punhos (soco)');P.ow.sword=1;P.ow.katana=1;P.ow.dagger=1;I.k.Digit1=1;I.p.Digit1=1;update();dizer(P.v0=='sword','Sem Classe alterna a arma do slot 1 (tecla 1)');lim();
  // 3. habilidades
  pronto('sem');P.noswap=0;{const e=alvo(60);usa(0);for(let i=0;i<40;i++)update();dizer(P.hcd[0]>0||P.xcd>0,'Sem Classe 1: troca de arma e golpe combinado');P.noswap=1}
  pronto('sem');{const e=alvo(50),h0=e.hp;usa(1);for(let i=0;i<20;i++)update();dizer(e.hp<h0&&P.hcd[1]>0&&P.mp<100,'Sem Classe 2: redemoinho de armas acerta ('+(h0-e.hp).toFixed(0)+')')}

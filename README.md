@@ -59,3 +59,7 @@ Cada nível tem ondulações, vales, picos, mesas com degraus de 2 blocos e mont
 
 ## Economia e lojas
 O mundo tem cerca de 15 mil de ouro (inimigos e baús; baús raros pagam 50% a mais) e tudo na loja custa cerca de 14 mil, então não dá para comprar tudo. Ferreiro: afiar lâminas, armadura e o item da classe. Mago: cristal de mana, poção de mana e pergaminho de recarga. Curandeiro: curar ferimentos, coração robusto e amuleto da fortuna. A loja abre com S ou seta para baixo, salva o ponto de retorno e mostra o saldo e o preço de cada melhoria. Para conferir: `node tools/testar-economia.js`.
+
+## Ajustes finais
+- **Sem Classe começa de punhos** (soco rápido, curto e fraco). A Espada (180), a Katana e a Adaga são compradas no Ferreiro; a tecla 1 alterna entre as armas que você tem. O desbloqueio de classe só vem com golpe final de espada, katana ou adaga; com os punhos não libera nada.
+- **Pixel art**: o quadro é renderizado em 320x192 (pixel de 3x3), mapeado para uma paleta fixa de 32 cores, com dithering leve e contorno escuro nas bordas dos objetos. Os textos continuam em resolução cheia.
