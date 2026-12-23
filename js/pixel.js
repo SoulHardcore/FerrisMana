@@ -19,11 +19,8 @@ const _f=g.fillText.bind(g),_s=g.strokeText.bind(g);
   if(!G.lv||G.st=='title'){return _r()}
   PIX.fila.length=0;PIX.cap=true;try{_r()}finally{PIX.cap=false}
   const lo=PIX.lg;lo.imageSmoothingEnabled=false;lo.drawImage(C,0,0,PIX.W,PIX.H);
-  const im=lo.getImageData(0,0,PIX.W,PIX.H),d=im.data,W=PIX.W,H=PIX.H,P=PIX.pal,LU=PIX.LU,n=W*H;
-  const idx=PIX.idx||(PIX.idx=new Uint8Array(n)),lum=PIX.lum||(PIX.lum=new Uint8Array(n));
-  for(let y=0;y<H;y++){const by=(y&3)*4;for(let x=0;x<W;x++){const i=(y*W+x)*4,t=(B[by+(x&3)]-7.5)*0;let r=d[i]+t,gg=d[i+1]+t,b=d[i+2]+t;r=r<0?0:r>255?255:r;gg=gg<0?0:gg>255?255:gg;b=b<0?0:b>255?255:b;const k=LU[((r>>3)<<10)|((gg>>3)<<5)|(b>>3)];idx[y*W+x]=k;const p=P[k];lum[y*W+x]=(p[0]*3+p[1]*6+p[2])/10}}
-  /* contorno interno escuro nas bordas de objetos claros contra fundo escuro */
-  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const o=y*W+x,l=lum[o];let e=0;if(x>0&&l-lum[o-1]>64)e=1;else if(x<W-1&&l-lum[o+1]>64)e=1;else if(y>0&&l-lum[o-W]>64)e=1;else if(y<H-1&&l-lum[o+W]>64)e=1;const p=P[idx[o]],i=o*4,f=e?.42:1;d[i]=p[0]*f;d[i+1]=p[1]*f;d[i+2]=p[2]*f;d[i+3]=255}
+  const im=lo.getImageData(0,0,PIX.W,PIX.H),d=im.data,W=PIX.W,H=PIX.H;
+  for(let y=0;y<H;y++){const by=(y&3)*4;for(let x=0;x<W;x++){const i=(y*W+x)*4,t=(B[by+(x&3)]-7.5)*.25;let r=d[i]+t,gg=d[i+1]+t,b=d[i+2]+t;d[i]=(r<0?0:r>255?255:r)&248|4;d[i+1]=(gg<0?0:gg>255?255:gg)&248|4;d[i+2]=(b<0?0:b>255?255:b)&248|4;d[i+3]=255}}
   lo.putImageData(im,0,0);
   g.save();g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=false;g.globalAlpha=1;g.globalCompositeOperation='source-over';g.drawImage(PIX.lo,0,0,VW,VH);
   for(const f of PIX.fila){g.setTransform(f[4]);g.globalAlpha=f[8];g.font=f[6];g.textAlign=f[7];
