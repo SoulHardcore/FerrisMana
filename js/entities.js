@@ -15,13 +15,17 @@ function moveBody(b){const L=G.lv,d=b.vx,og=b.onG;b.x+=b.vx;b.wall=0;
  if(b.onG&&d){const fc=Math.floor((d>0?b.x+b.w:b.x)/T),fr=Math.floor((b.y+b.h-1)/T);
   if(L.solid(fc,fr)&&!L.solid(fc,fr-1)&&!L.solid(fc,fr-2)&&!L.solid(fc,fr-3))b.y=fr*T-b.h}
  let c0=Math.floor(b.x/T),c1=Math.floor((b.x+b.w-.01)/T),r0=Math.floor(b.y/T),r1=Math.floor((b.y+b.h-.01)/T);
- for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++)if(L.solid(c,r)){if(d>0)b.x=c*T-b.w;else if(d<0)b.x=(c+1)*T;b.wall=1}
+ const r1h=Math.floor((b.y+b.h-5)/T); /* tolerância de 5px nos pés: degraus e rampas não empurram o corpo para trás */
+ for(let r=r0;r<=Math.max(r0,r1h);r++)for(let c=c0;c<=c1;c++)if(L.solid(c,r)){if(d>0)b.x=c*T-b.w;else if(d<0)b.x=(c+1)*T;b.wall=1}
  b.y+=b.vy;b.onG=0;
  c0=Math.floor(b.x/T);c1=Math.floor((b.x+b.w-.01)/T);r0=Math.floor(b.y/T);r1=Math.floor((b.y+b.h-.01)/T);
  for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++)if(L.solid(c,r)){if(b.vy>0){b.y=r*T-b.h;b.onG=1}else if(b.vy<0)b.y=(r+1)*T;b.vy=0}
  /* rampas (tiles 7 e 8): o chão segue a diagonal; ao descer, o corpo gruda na rampa */
  if(b.vy>=0){const bx=b.x+b.w/2,cc=Math.floor(bx/T),lx=bx-cc*T;
-  for(let k=0;k<2;k++){const r=Math.floor((b.y+b.h-1)/T)+k,t=L.at(cc,r);if(t==7||t==8){const sy=r*T+T-(t==7?lx:T-lx);if(b.y+b.h>=sy-(og?10:0)){b.y=sy-b.h;b.vy=0;b.onG=1;break}}}}}
+  for(let k=0;k<2;k++){const r=Math.floor((b.y+b.h-1)/T)+k,t=L.at(cc,r);if(t==7||t==8){const sy=r*T+T-(t==7?lx:T-lx);if(b.y+b.h>=sy-(og?10:0)){b.y=sy-b.h;b.vy=0;b.onG=1;
+    /* se o pé de trás ainda está sobre um bloco mais alto, o corpo fica em cima dele (sem afundar na parede) */
+    for(let q=0;q<2;q++){const rb=Math.floor((b.y+b.h-.01)/T),ca=Math.floor(b.x/T),cb=Math.floor((b.x+b.w-.01)/T);if((L.solid(ca,rb)||L.solid(cb,rb))&&!(L.solid(ca,rb-1)&&L.solid(cb,rb-1)))b.y=rb*T-b.h}
+    break}}}}}
 
 class Weapon{constructor(n,o){this.n=n;Object.assign(this,o)}}
 class Magic{constructor(n,cost,col,k){Object.assign(this,{n,cost,col,k})}}

@@ -95,7 +95,8 @@ Player.prototype.hurt=function(d,dir){
 /* passivas: crítico do samurai, bônus do aprendiz, rastreio de abates e do golpe final */
 const _he=hurtEnemy;
 hurtEnemy=function(e,dmg,kx,kind){const P=G.pl;let d=dmg;if(P&&P.cls=='sam'&&Math.random()<.15){d*=2;G.ft.push(new Float(e.x+e.w/2,e.y-18,'Crítico!','#ffe27a'))}
- const was=e.dead;if(P)e.lastV=P.wi==0?(P.v0||'sword'):'outra';_he(e,d,kx,kind);if(!was&&e.dead&&P&&P.q&&!e.boss&&!e.mini)P.q.k++};
+ const was=e.dead;if(P)e.lastV=P.wi==0?(P.v0||'sword'):'outra';_he(e,d,kx,kind);if(!was&&e.dead&&P&&e.type=='drake'&&!P.ab.air){P.ab.air=1;G.msg={t:420,a:'Ataques no ar aprendidos!',b:'O Dragão das Alturas deixou sua técnica: ataque durante o pulo para girar (espada), arco (lança) ou esmagar (machado).'};G.ft.push(new Float(P.x+11,P.y-20,'Ataques no ar!','#9be8ff',120))}
+ if(!was&&e.dead&&P&&P.q&&!e.boss&&!e.mini)P.q.k++};
 const _gg=Player.prototype.gain;
 Player.prototype.gain=function(xp,gd,x,y){if(this.cls=='sem'){xp=Math.round(xp*1.15);gd=Math.round(gd*1.15)}return _gg.call(this,xp,gd,x,y)};
 /* ---------- armas por classe: números dos combos e desenho ---------- */
@@ -120,20 +121,25 @@ if(G.pl){G.pl.q={s:0,k:0};aplicaClasse(G.pl)}
  return l};
  const _cp=comprar;comprar=function(s,id){return _cp(s,id)}}
 /* ---------- NPC: Mestre Aldric ensina a carga do ataque ---------- */
-const NPCS=[{c:27,l:2,r:FL[2],k:'N',n:'Mestre Aldric'}];
+const NPCS=[{c:27,l:2,r:FL[2],k:'N',n:'Mestre Aldric'},{c:34,l:2,r:FL[2],k:'K',n:'Mestra Kaori'}];
+const CUSTO_ROLAR=100;
+function kaoriFala(){const P=G.pl;
+ if(P.ab.roll)G.msg={t:240,a:'Mestra Kaori',b:'Aperte ↓ duas vezes para rolar. Correndo (Shift) e rolando você escorrega. A rolagem deixa você invulnerável por um instante.'};
+ else if(P.gold>=CUSTO_ROLAR){P.gold-=CUSTO_ROLAR;P.ab.roll=1;G.msg={t:420,a:'Rolar aprendido!',b:'Aperte ↓↓ para rolar e desviar. Correndo com Shift e rolando você escorrega.'};burst(P.x+11,P.y+20,40,['#ffd36b','#fff'],6,40,6,0)}
+ else G.msg={t:220,a:'Mestra Kaori',b:'Ensino a rolar por '+CUSTO_ROLAR+' de ouro. Volte quando tiver o suficiente.'}}
 function npcPerto(){const P=G.pl;for(const n of NPCS)if(Math.abs(P.y+40-n.r*T)<70&&Math.abs(P.x+11-(n.c*T+16))<64)return n;return null}
 const QUEST_ABATES=8;
-function npcFala(){const P=G.pl,q=P.q=P.q||{s:0,k:0};
+function npcFala(){const n0=npcPerto();if(n0&&n0.k=='K')return kaoriFala();const P=G.pl,q=P.q=P.q||{s:0,k:0};
  if(q.s==0){q.s=1;q.k=0;G.msg={t:320,a:'Mestre Aldric',b:'Quer dominar a Carga do Ataque? Derrote '+QUEST_ABATES+' inimigos e volte aqui.'}}
  else if(q.s==1){if(q.k>=QUEST_ABATES){q.s=2;P.ab.charge=1;G.msg={t:420,a:'Carga do Ataque aprendida!',b:'Segure J: a arma carrega (espada 3s, lança 2s, machado 5s) e solta o especial. Combine com Fogo ou Gelo.'};burst(P.x+11,P.y+20,40,['#ffd36b','#fff'],6,40,6,0);P.gain(60,120,P.x,P.y)}else G.msg={t:200,a:'Mestre Aldric',b:'Ainda faltam '+(QUEST_ABATES-q.k)+' inimigos.'}}
  else G.msg={t:200,a:'Mestre Aldric',b:'Segure J para carregar. Quanto mais forte a arma, mais demora.'}}
 const _dp6=drawPOI;
 drawPOI=function(){_dp6();const P=G.pl;for(const n of NPCS){if(n.l!=2)continue;const x=n.c*T+16,y=n.r*T;if(x<G.cam.x-60||x>G.cam.x+VW+60)continue;const t=G.tm;
   g.save();g.translate(x,y);g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(0,0,14,4,0,0,6.28);g.fill();
-  g.fillStyle='#5a3a8a';g.beginPath();g.moveTo(-11,0);g.lineTo(-8,-30);g.lineTo(8,-30);g.lineTo(11,0);g.fill();g.fillStyle='#7a56b0';g.fillRect(-8,-30,16,5);
+  g.fillStyle=n.k=='K'?'#a02a3a':'#5a3a8a';g.beginPath();g.moveTo(-11,0);g.lineTo(-8,-30);g.lineTo(8,-30);g.lineTo(11,0);g.fill();g.fillStyle=n.k=='K'?'#c0485a':'#7a56b0';g.fillRect(-8,-30,16,5);
   g.fillStyle='#e8c9a0';g.fillRect(-5,-42,10,11);g.fillStyle='#e8e8f0';g.beginPath();g.moveTo(-6,-32);g.lineTo(0,-24);g.lineTo(6,-32);g.fill();g.fillRect(-6,-44,12,4);
-  g.fillStyle='#2a1a3a';g.fillRect(-3,-39,2,2);g.fillRect(2,-39,2,2);g.fillStyle='#7a5a3a';g.fillRect(12,-38,3,38);g.fillStyle=P.ab.charge?'#9be8ff':'#ffd36b';g.beginPath();g.arc(13.5,-41,4+Math.sin(t/10),0,6.28);g.fill();
-  const q=P.q||{s:0,k:0};if(q.s==0||(q.s==1&&q.k>=QUEST_ABATES)){g.fillStyle='#ffd36b';g.font='bold 18px Georgia';g.textAlign='center';g.fillText(q.s==0?'!':'?',0,-52-Math.sin(t/8)*3)}
+  g.fillStyle='#2a1a3a';g.fillRect(-3,-39,2,2);g.fillRect(2,-39,2,2);if(n.k!='K'){g.fillStyle='#7a5a3a';g.fillRect(12,-38,3,38);g.fillStyle=P.ab.charge?'#9be8ff':'#ffd36b';g.beginPath();g.arc(13.5,-41,4+Math.sin(t/10),0,6.28);g.fill()}
+  const q=P.q||{s:0,k:0};if(n.k=='K'){if(!P.ab.roll){g.fillStyle='#ffd36b';g.font='bold 18px Georgia';g.textAlign='center';g.fillText('!',0,-52-Math.sin(t/8)*3)}}else if(q.s==0||(q.s==1&&q.k>=QUEST_ABATES)){g.fillStyle='#ffd36b';g.font='bold 18px Georgia';g.textAlign='center';g.fillText(q.s==0?'!':'?',0,-52-Math.sin(t/8)*3)}
   g.font='bold 11px Georgia';g.fillStyle='#fff';g.textAlign='center';g.fillText(n.n,0,-62);g.restore()}
  const n=npcPerto();if(n&&G.st=='play'){g.fillStyle='#ffd36b';g.font='14px Georgia';g.textAlign='center';g.fillText(BIND.interact.map(keyName).join(' / ')+': falar com '+n.n,G.cam.x+VW/2,G.cam.y+VH-52)}};
 const _hu2=Player.prototype.update;

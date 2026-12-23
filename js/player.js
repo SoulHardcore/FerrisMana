@@ -27,7 +27,7 @@ class Player{
   if(I.hit('mnext'))this.mi=this.next(['fire','ice','heal'],this.mi);
   if(I.hit('dash')&&this.ab.dash&&this.dcd<=0&&(!this.atk||this.atk.done)&&!this.dash&&this.slam<=0&&this.cast<=0){const da=this.an;this.atk=null;this.endSlide();this.da=da;this.face=Math.cos(da)>=0?1:-1;this.dash=11;this.dcd=DCD;this.roll=0;this.inv=Math.max(this.inv,16);burst(this.x+11,this.y+22,10,['#9bd6ff','#fff'],3,20,5,0);this.dashFx(da)}
   const dp=BIND.down.some(c=>I.p[c]);
-  if(((dp&&G.tm-this.ld<16)||I.hit('roll'))&&this.coy>0&&this.roll<=0&&this.sld<=0&&this.rcd<=0&&(!this.atk||this.atk.done)&&!this.dash&&this.cast<=0){this.atk=null;
+  if(this.ab.roll&&((dp&&G.tm-this.ld<16)||I.hit('roll'))&&this.coy>0&&this.roll<=0&&this.sld<=0&&this.rcd<=0&&(!this.atk||this.atk.done)&&!this.dash&&this.cast<=0){this.atk=null;
    if(I.down('run')&&ax&&this.onG)this.startSlide(ax);
    else{this.roll=18;this.rcd=34;this.rd=ax||this.face;this.face=this.rd;this.inv=Math.max(this.inv,18);burst(this.x+11,this.y+38,8,'#bbb',2,16,4,0)}}
   if(dp)this.ld=G.tm;
@@ -69,7 +69,7 @@ class Player{
   if(this.sld>0)return this.atkMv('slide');
   if(this.dash>0)return this.atkMv('dash');
   if(this.onG&&Input.down('run')&&Math.abs(this.vx)>3.5&&this.rcd<=30)return this.atkMv('run');
-  if(!this.onG&&!this.dash&&this.acd<=0&&this.slam<=0){this.acd=26;
+  if(!this.onG&&this.ab.air&&!this.dash&&this.acd<=0&&this.slam<=0){this.acd=26;
    if(this.wi==0){this.aspin=20;G.ft.push(new Float(this.x+11,this.y-10,'Giro Horizontal!','#ffffff'));return}
    if(this.wi==1){this.aarc=18;G.ft.push(new Float(this.x+11,this.y-10,'Arco da Lança!','#bfe8ff'));return}
    this.slam=1;this.vy=16;this.slh=new Set();G.ft.push(new Float(this.x+11,this.y-10,'Golpe Descendente!','#ffd36b'));return}
