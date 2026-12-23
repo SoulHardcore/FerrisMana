@@ -14,6 +14,10 @@ function bfsWorld(L,sc,sr,dj){
   for(let dr=0;dr<=H;dr++)for(let dc=-W;dc<=W;dc++){if(!dc&&!dr)continue;const c2=c+dc,r2=r-dr;if(c2<1||c2>=MW-1||seen[r2*MW+c2]||!ok(c2,r2))continue;
    let free=true;const a=Math.min(c,c2),b=Math.max(c,c2);
    for(let cc=a;cc<=b&&free;cc++)for(let rr=r2-2;rr<=r;rr++){if(cc==c2&&rr>r2)continue;if(!fr(cc,rr)){free=false;break}}
+   if(free)add(c2,r2)}
+  /* saltos para alvos mais baixos (simétrico ao salto de subida): o corredor livre é o do ponto mais alto */
+  for(let dr=1;dr<=H;dr++)for(let dc=-W;dc<=W;dc++){if(!dc)continue;const c2=c+dc,r2=r+dr;if(c2<1||c2>=MW-1||seen[r2*MW+c2]||!ok(c2,r2))continue;
+   let free=true;const a=Math.min(c,c2),b=Math.max(c,c2);for(let cc=a;cc<=b&&free;cc++)for(let rr=r-2;rr<=r;rr++)if(!fr(cc,rr)){free=false;break}
    if(free)add(c2,r2)}}
  return{at:(c,r)=>!!seen[r*MW+c]}}
 function verifyWorld(L){const iss=[],sr=FL[2]-1,A=bfsWorld(L,12,sr,0),B=bfsWorld(L,12,sr,1),flr=(l,c)=>L.gt[l][c]-1;
