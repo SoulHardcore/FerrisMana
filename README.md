@@ -63,3 +63,4 @@ O mundo tem cerca de 15 mil de ouro (inimigos e baús; baús raros pagam 50% a m
 ## Ajustes finais
 - **Sem Classe começa de punhos** (soco rápido, curto e fraco). A Espada (180), a Katana e a Adaga são compradas no Ferreiro; a tecla 1 alterna entre as armas que você tem. O desbloqueio de classe só vem com golpe final de espada, katana ou adaga; com os punhos não libera nada.
 - **Pixel art**: o quadro é renderizado em 480x288 (pixel de 2x2, amostragem sem suavização), mapeado para uma paleta fixa de 32 cores, com dithering leve e contorno escuro nas bordas dos objetos. Os textos continuam em resolução cheia.
+- **Sprites à mão**: o jogador agora é pixel art desenhado pixel a pixel (js/sprites.js, grade 16x24, contorno preto e 3 tons), com paleta própria por classe e quadros de parado, corrida e pulo. Próximo: inimigos e chefes.
